@@ -22,6 +22,7 @@
 *::-webkit-scrollbar{display:none}
 html,body{overflow-x:hidden;max-width:100%}
 html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Nunito,system-ui,sans-serif}
+body{min-height:100vh;min-height:100dvh}
 body{padding:0 0 env(safe-area-inset-bottom,0px)}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus{outline:none}
@@ -117,6 +118,7 @@ h1,h2,h3,.lbl,.sumh b,.hbox h2,.stickyh h2{font-family:Gilroy,Montserrat,sans-se
 .ov.show{display:flex}
 .lock{position:fixed;inset:0;background:#0e100a;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 16px 40px;z-index:40}
 .lock.show{display:flex}
+html:has(#lock.show){background:#0e100a}
 #lock input{background:#0e100a;border:0.5px solid rgba(165,248,75,.6);color:#A5F84B;border-radius:10px;padding-left:12px;outline:none;font-family:'Nunito Sans',sans-serif;font-weight:400;font-style:normal}
 #lock input::placeholder{color:#4a4a4f;opacity:1}
 .lock .box{width:100%;max-width:256px;display:flex;flex-direction:column}
@@ -408,7 +410,7 @@ function render(){
 
   // Réévaluation de la semaine
   const ALL=sessions(w).filter(s=>!s.log);
-  const isPlan=s=>!s.extra||!!s.replaces;
+  const isPlan=s=>!s.extra||!!s.replaces||String(s.id).startsWith('spl_');
   const totP=ALL.filter(isPlan).reduce((a,s)=>a+planned(s),0);
   const extraP=totP-TPL().reduce((a,s)=>a+planned(s),0);
   const totD=ALL.reduce((a,s)=>a+doneSets(s,w),0)+sessions(w).filter(s=>s.log).reduce((a,s)=>a+bonusOf(s),0);
@@ -860,12 +862,15 @@ function budgetOf(){
   return ref*gF*sF;
 }
 // Allure de la séance complémentaire (la charge suppose 6 min/km, cf. exoLoad et sessDur)
-const CMP_PACE='6:00 /km';
+const CMP_PACE='6:00 /km', CMP_MAX_KM=15; // une complémentaire ne dépasse pas 15 km (90 min)
+// Découpage : durée estimée d'une séance = 3 min par série (travail + repos), km x 6 pour la course
+const SPLIT_MAX_MIN=75, SET_MIN=3;
+const estMin=exs=>exs.reduce((a,e)=>a+(e.km?e.km*6:e.sets*SET_MIN),0);
 function recalcWeek(w){
   if(relWeek(w)<0) return;
   const startD=relWeek(w)>0?0:todayIdx;
   const cmpOld=(w.extra||[]).find(x=>x.id==='cmp'); const cmpStarted=!!cmpOld&&(!!w.done.cmp||cmpOld.exos.some(e=>(w.sets[e.id]||0)>0));
-  w.extra=(w.extra||[]).filter(x=>x.id!=='cmp'||cmpStarted); let cmpNew=null;
+  w.extra=(w.extra||[]).filter(x=>(x.id!=='cmp'||cmpStarted)&&(!String(x.id).startsWith('spl_')||w.done[x.id]||x.exos.some(e=>(w.sets[e.id]||0)>0))); let cmpNew=null;
   w.trim={}; w.merged={}; const pin=w.pinned||{}; const kd={}; sessions(w).filter(s=>w.done[s.id]).forEach(s=>{kd[s.id]=s.day}); w.moved={...kd}; w.dropped={};
   const all=sessions(w).filter(s=>!s.log);
   const isTpl=s=>TPL().some(t=>t.id===s.id);
@@ -944,7 +949,7 @@ function recalcWeek(w){
     const exo=k=>({id:'cmp_0',name:'Course',sets:1,reps:1,kg:0,km:k,pace:CMP_PACE});
     const cc=k=>costOf({kind:'endurance',exos:[exo(k)]},[exo(k)]);
     let km=0;
-    for(let k=0.5; k<=25 && cc(k)<=gapL+1e-6; k+=0.5) km=k;
+    for(let k=0.5; k<=CMP_MAX_KM && cc(k)<=gapL+1e-6; k+=0.5) km=k;
     if(km>0){
       cmpNew={id:'cmp',name:'Complément',kind:'endurance',dur:Math.round(km*6),extra:true,log:false,replaces:null,times:1,credits:{},exos:[exo(km)]};
       w.extra.push(cmpNew); gapL-=cc(km);
@@ -960,6 +965,27 @@ function recalcWeek(w){
       if(heavy && heavyDays.some(h=>Math.abs(h-d)<2)) continue;
       w.moved[s.id]=d; occupied.add(d); if(heavy) heavyDays.push(d); return;
     }
+  });
+  keep.forEach(s=>{
+    const tr=w.trim[s.id]; if(!tr||isJudoS(s)||!['force','puissance'].includes(catOf(s))) return;
+    const cur=s.exos.filter(e=>tr[e.id]!==undefined).map(e=>({...e,sets:tr[e.id]}));
+    if(estMin(cur)<=SPLIT_MAX_MIN) return;
+    // les séries commencées restent sur la séance d'origine ; les exercices non commencés sont répartis en blocs de durée <= SPLIT_MAX_MIN
+    const tplPart=cur.filter(e=>dn(s,e)>0), chunks=[];
+    cur.filter(e=>dn(s,e)===0).forEach(e=>{
+      if(estMin(tplPart.concat([e]))<=SPLIT_MAX_MIN){ tplPart.push(e); return; }
+      const last=chunks[chunks.length-1];
+      if(last && estMin(last.concat([e]))<=SPLIT_MAX_MIN) last.push(e); else chunks.push([e]);
+    });
+    const keepIds=new Set(tplPart.map(e=>e.id));
+    chunks.forEach((ch,k)=>{
+      let d=null; for(let x=startD; x<=6 && d===null; x++){ if(!occupied.has(x) && !heavyDays.some(h=>Math.abs(h-x)<2)) d=x; }
+      if(d===null) return; // aucun jour compatible : ce bloc est retiré de la semaine
+      const sid='spl_'+s.id+'_'+k;
+      w.extra.push({id:sid,name:({force:'Force',puissance:'Puissance',endurance:'Endurance'})[catOf(s)]||s.name,kind:catOf(s),day:d,extra:true,log:false,replaces:null,times:1,credits:{},exos:ch});
+      w.moved[sid]=d; occupied.add(d); heavyDays.push(d);
+    });
+    w.trim[s.id]=Object.fromEntries(cur.filter(e=>keepIds.has(e.id)).map(e=>[e.id,e.sets]));
   });
   if(cmpNew){
     let placed=false;
@@ -1161,7 +1187,7 @@ function doDelete(id){
 }
 function weekPct(w){
   const ALL=sessions(w).filter(s=>!s.log);
-  const isPlan=s=>!s.extra||!!s.replaces;
+  const isPlan=s=>!s.extra||!!s.replaces||String(s.id).startsWith('spl_');
   const totP=ALL.filter(isPlan).reduce((a,s)=>a+planned(s),0);
   const totD=ALL.reduce((a,s)=>a+doneSets(s,w),0)+sessions(w).filter(s=>s.log).reduce((a,s)=>a+bonusOf(s),0);
   return {totP,totD,pct:totP?Math.round(totD/totP*100):0};
