@@ -383,7 +383,7 @@ function wkOf(w){if(!w||!w.key) return 0; return Math.round((new Date(w.key+'T00
 function varIdx(w,id){return (w.variant&&w.variant[id]!==undefined)?w.variant[id]:((wkOf(w)%3)+3)%3}
 function relWeek(w){ const cur=fmt(wstart(0)); if(!w||!w.key) return 0; return w.key<cur?-1:(w.key>cur?1:0); }
 function freeDay(d){ const J=jDays(); if(!J.includes(d)) return d; for(let k=1;k<=6;k++){ const a=(d+k)%7, b=(d-k+7)%7; if(!J.includes(a)) return a; if(!J.includes(b)) return b; } return d; }
-function sessions(w,raw){const r=w.removed||{},ad=w.addons||{},mv=w.moved||{},dp=w.dropped||{},dd=w.doneDay||{};return [...TPL().filter(s=>!r[s.id]&&!dp[s.id]),...(w.extra||[])].map(s=>{const bank=BANK[s.id], vv=VARS[s.id], vi=varIdx(w,s.id); let base=(bank&&!s.log)?bank[vi]:(vv&&!s.log)?(vi===0?s.exos:vv[vi]):s.exos; if(!s.log&&!bank) base=base.map(e=>e.km?{...e,km:Math.round(e.km*phKm(w)*2)/2}:e); const PJ=data.profile||{}; if(!s.log&&bank&&PJ.orient==='judo'&&PJ.jm==='comp') base=base.map(e=>blockMod(e,blockOf(w))); const rawDay=dd[s.id]!==undefined?dd[s.id]:(mv[s.id]!==undefined?mv[s.id]:s.day); const keepDay=raw||s.log||isJudoS(s)||w.done[s.id]||dd[s.id]!==undefined; return {...s,day:keepDay?rawDay:freeDay(rawDay),exos:applyTrim(w,s.id,[...base,...(ad[s.id]||[])].map(e=>s.log?e:{...e,kg:kgOf(e)}))}})}
+function sessions(w,raw){const r=w.removed||{},ad=w.addons||{},mv=w.moved||{},dp=w.dropped||{},dd=w.doneDay||{};return [...TPL().filter(s=>!r[s.id]&&!dp[s.id]),...(w.extra||[])].map(s=>{const bank=BANK[s.id], vv=VARS[s.id], vi=varIdx(w,s.id); let base=(bank&&!s.log)?bank[vi]:(vv&&!s.log)?(vi===0?s.exos:vv[vi]):s.exos; if(!s.log&&!bank) base=base.map(e=>e.km?{...e,km:Math.round(e.km*phKm(w)*2)/2}:e); const PJ=data.profile||{}; if(!s.log&&bank&&(s.id==='a'||s.id==='b')&&(PJ.orient==='judo'||!PJ.orient)) base=balanceSess(s.id,{...s,exos:base},base,tgtLoad(s.id)); if(!s.log&&bank&&PJ.orient==='judo'&&PJ.jm==='comp') base=base.map(e=>blockMod(e,blockOf(w))); const rawDay=dd[s.id]!==undefined?dd[s.id]:(mv[s.id]!==undefined?mv[s.id]:s.day); const keepDay=raw||s.log||isJudoS(s)||w.done[s.id]||dd[s.id]!==undefined; return {...s,day:keepDay?rawDay:freeDay(rawDay),exos:applyTrim(w,s.id,[...base,...(ad[s.id]||[])].map(e=>s.log?e:capEx({...e,kg:kgOf(e)})))}})}
 const MIN_EXOS=2, MIN_SETS=2, MIN_SESSION_SETS=4;
 function applyTrim(w,id,ex){ const tr=(w.trim||{})[id], mg=(w.merged||{})[id]||[]; if(!tr) return ex.concat(mg); return ex.filter(e=>tr[e.id]!==undefined).map(e=>({...e,sets:tr[e.id]})).concat(mg); }
 function findExo(id){for(const s of sessions(W())){const e=s.exos.find(x=>x.id===id);if(e)return{s,e}}}
@@ -836,7 +836,9 @@ function coefOf(s){
   const c=catOf(s); return c?{[c]:1}:{};
 }
 
-function sessDur(s){ if(s.dur) return s.dur; const km=s.exos.reduce((a,e)=>a+(e.km||0),0); if(km) return km*6; if(isJudoS(s)||/judo/i.test(s.name)) return 90; return catOf(s)==='force'?60:45; }
+function sessDur(s){ if(s.dur) return s.dur; const km=s.exos.reduce((a,e)=>a+(e.km||0),0); if(km) return km*6; if(isJudoS(s)||/judo/i.test(s.name)) return 90;
+  const c=catOf(s); if(c==='force'||c==='puissance'){ const D=DUR_DEF[c]; const est=s.exos.reduce((a,e)=>a+e.sets*setMinOf(c),0); return Math.min(1.5*D,Math.max(0.5*D,est)); }
+  return c==='force'?60:45; }
 function exoLoad(s,e,n,tot){
   const wt=(data.profile&&data.profile.w)||70;
   const judo=isJudoS(s)||/judo/i.test(s.name);
@@ -845,27 +847,76 @@ function exoLoad(s,e,n,tot){
   const minutes=e.km?e.km*6*(e.sets>0?n/e.sets:0):sessDur(s)*f;
   const met=judo?9:cat==='puissance'?6:cat==='force'?5:7;
   const kcal=met*wt*minutes/60;
-  const lift=judo?0:n*(e.reps||0)*(e.kg||0);
-  const cardio=(e.km||cat==='endurance')?minutes:0;
+  // judo : charge estimée en % du poids de corps (randori 60 %, uchi-komi 30 %)
+  const kg=judo?(/randori/i.test(e.name)?0.6:/uchi/i.test(e.name)?0.3:0)*wt:(e.kg||0);
+  const lift=n*(e.reps||0)*kg;
+  // cardio : coefficient par type (judo selon l'exercice), 0,7 pour la course
+  const cc=judo?(/randori/i.test(e.name)?0.8:/uchi/i.test(e.name)?0.3:0.5):cat==='puissance'?0.5:cat==='force'?0.2:cat==='endurance'?0.7:0;
+  const cardio=minutes*(e.km?0.7:cc);
   const tech=(judo?1:cat==='puissance'?0.6:cat==='force'?0.3:0.4)*f;
   const fat=(judo?0.9:cat==='puissance'?0.9:cat==='force'?0.8:0.5)*f;
   return 0.25*kcal/400+0.20*lift/1500+0.20*cardio/60+0.20*tech+0.15*fat;
 }
 function loadOf(s){ const T0=s.exos.reduce((a,e)=>a+e.sets,0); return s.exos.reduce((a,e)=>a+exoLoad(s,e,e.sets,T0),0); }
+// Charge brute de la version de base d'une séance (kilos PR inclus), sans facteurs
+function tgtRaw(id){ const base=(BANK[id]||[])[0]||[]; return loadOf({id,name:id==='a'?'Force':'Puissance',exos:base.map(e=>({...e,kg:kgOf(e)}))}); }
+// Cible d'une séance = charge de base × facteur objectif × facteur poids
+function tgtLoad(id){ const p=data.profile||{}; const gF={prise:1.1,maintien:1,seche:0.9}[p.goal]||1; const sF=Math.pow((p.w||70)/70,0.75); return tgtRaw(id)*gF*sF; }
+// Équilibre une variante vers sa cible : séries (dans une plage logique), puis kilos en dernier recours
+function balanceSess(id,s,exos,T){
+  const baseSets={}; (BANK[id][0]||[]).forEach(e=>{baseSets[e.id]=e.sets;});
+  const hi=e=>{const b=baseSets[e.id]??e.sets; const vc=volCap(e); return Math.max(1,Math.min(b+2,vc.max,Math.floor(vc.reps/(e.reps||1))));};
+  const lo=e=>{const b=baseSets[e.id]??e.sets; return Math.min(hi(e),Math.max(2,b-1));};
+  let E=exos.map(e=>({...e}));
+  const L=()=>loadOf({...s,exos:E});
+  for(let it=0; it<60 && L()<T*0.97; it++){
+    let best=null; E.forEach((e,i)=>{ if(e.sets>=hi(e)) return; const g=loadOf({...s,exos:E.map((x,j)=>j===i?{...x,sets:x.sets+1}:x)})-L(); if(!best||g>best.g) best={i,g}; });
+    if(!best) break; E[best.i]={...E[best.i],sets:E[best.i].sets+1};
+  }
+  for(let it=0; it<60 && L()>T*1.03; it++){
+    let best=null; E.forEach((e,i)=>{ if(e.sets<=lo(e)) return; const g=L()-loadOf({...s,exos:E.map((x,j)=>j===i?{...x,sets:x.sets-1}:x)}); if(!best||g>best.g) best={i,g}; });
+    if(!best) break; E[best.i]={...E[best.i],sets:E[best.i].sets-1};
+  }
+  const l=L();
+  if(l>0 && Math.abs(l-T)>T*0.03){
+    const at=k=>E.map(e=>e.kg?{...e,kg:Math.max(0,Math.round(e.kg*k/2.5)*2.5)}:e);
+    let a=0.85, b=1.2; // kilos : baisse max 15 %, hausse max 20 %
+    for(let i=0;i<30;i++){ const m=(a+b)/2; if(loadOf({...s,exos:at(m)})<T) a=m; else b=m; }
+    E=at((a+b)/2);
+  }
+  return E;
+}
 function budgetOf(){
   const p=data.profile||{}; const wt=p.w||70;
   const gF={prise:1.1,maintien:1,seche:0.9}[p.goal]||1;
   const sF=Math.pow(wt/70,0.75);
   let ref;
-  if(p.orient==='judo'||!p.orient) ref=loadOf(TEMPLATE[0])+loadOf(TEMPLATE[1])+2*loadOf({name:'Judo',exos:TEMPLATE[2].exos})+(p.jm==='comp'?loadOf(condSess(Array.isArray(p.judoDays)?p.judoDays:[5])):0);
+  if(p.orient==='judo'||!p.orient) ref=tgtRaw('a')+tgtRaw('b')+(Array.isArray(p.judoDays)&&p.judoDays.length?p.judoDays.length:1)*loadOf({name:'Judo',exos:TEMPLATE[2].exos})+(p.jm==='comp'?loadOf(condSess(Array.isArray(p.judoDays)?p.judoDays:[5])):0);
   else ref=TPL().filter(x=>!isJudoS(x)).reduce((a,x)=>a+loadOf(x),0);
   return ref*gF*sF;
 }
 // Allure de la séance complémentaire (la charge suppose 6 min/km, cf. exoLoad et sessDur)
 const CMP_PACE='6:00 /km', CMP_MAX_KM=15; // une complémentaire ne dépasse pas 15 km (90 min)
 // Découpage : durée estimée d'une séance = 3 min par série (travail + repos), km x 6 pour la course
-const SPLIT_MAX_MIN=75, SET_MIN=3;
-const estMin=exs=>exs.reduce((a,e)=>a+(e.km?e.km*6:e.sets*SET_MIN),0);
+const SPLIT_MAX_MIN=75, SET_MIN=3, MAX_HEAVY=3;
+// Durée par défaut par type ; la durée réelle suit le volume, bornée à ±50 %
+const DUR_DEF={force:60,puissance:45,endurance:45};
+const maxDur=s=>1.5*(DUR_DEF[catOf(s)]||45);
+// Plafonds par exercice : séries max et répétitions totales max par exercice et par séance
+// Force lourde (charge ≥ 85 % 1RM) : 4 séries, 20 reps ; puissance (olympique) : 5 séries, 15 reps ;
+// pliométrie : 6 séries, 25 contacts ; judo uchi-komi : 6 séries, 60 reps ; randori : 3 séries, 15 reps ; reste : 4 séries, 40 reps
+const VOL_CAPS=[
+  {re:/uchi/i, max:6, reps:60},
+  {re:/randori/i, max:3, reps:15},
+  {re:/sauts|bound|hurdle|pliom/i, max:6, reps:25},
+  {re:/clean|snatch/i, max:5, reps:15},
+  {re:/back squat|front squat|soulevé de terre(?! roumain)|bench press|développé militaire|trap bar/i, max:4, reps:20},
+];
+const volCap=e=>VOL_CAPS.find(c=>c.re.test(e.name))||{max:4,reps:40};
+// applique le plafond au point de départ : séries réduites si séries x répétitions dépasse le plafond
+const capEx=e=>{const vc=volCap(e); const m=Math.max(1,Math.min(vc.max,Math.floor(vc.reps/(e.reps||1)))); return e.sets>m?{...e,sets:m}:e;};
+const setMinOf=c=>c==='force'?4:c==='puissance'?2.5:3;
+const estMin=(exs,c)=>exs.reduce((a,e)=>a+(e.km?e.km*6:e.sets*setMinOf(c)),0);
 function recalcWeek(w){
   if(relWeek(w)<0) return;
   const startD=relWeek(w)>0?0:todayIdx;
@@ -883,7 +934,7 @@ function recalcWeek(w){
   const dn=(s,e)=>Math.min(w.sets[e.id]||0,e.sets);
   const tot0=s=>s.exos.reduce((a,e)=>a+e.sets,0);
   const partLoad=s=>s.exos.reduce((a,e)=>a+exoLoad(s,e,dn(s,e),tot0(s)),0);
-  const remLoad=(s,ex)=>ex.reduce((a,e)=>a+exoLoad(s,e,Math.max(0,e.sets-dn(s,e)),tot0(s)),0);
+  const remLoad=(s,ex)=>ex.reduce((a,e)=>a+exoLoad({...s,exos:ex},e,Math.max(0,e.sets-dn(s,e)),tot0(s)),0);
   let budRem=budgetOf()-all.filter(s=>isJudoS(s)||w.done[s.id]).reduce((a,s)=>a+loadOf(s),0)-all.filter(s=>!isJudoS(s)&&!w.done[s.id]&&isTpl(s)&&!s.log).reduce((a,s)=>a+partLoad(s),0);
   const okB=new Set();
   const pendingT=all.filter(s=>isTpl(s)&&!isJudoS(s)&&!w.done[s.id]).sort((x,y)=>(prio[catOf(x)]-prio[catOf(y)])||(x.day-y.day));
@@ -925,7 +976,7 @@ function recalcWeek(w){
     return true;
   });
   // Remplissage : la charge non couverte (séance de judo supprimée, ou budget non atteint) est reportée sur les séances annexes, puis sur une séance complémentaire
-  const costOf=(sx,exos)=>{const T0=exos.reduce((a,e)=>a+e.sets,0); return exos.reduce((a,e)=>a+exoLoad(sx,e,e.sets,T0),0);};
+  const costOf=(sx,exos)=>{const T0=exos.reduce((a,e)=>a+e.sets,0); return exos.reduce((a,e)=>a+exoLoad({...sx,exos},e,e.sets,T0),0);};
   let gapL=budRem;
   const fillT=keep.filter(sx=>w.trim[sx.id]&&!sx.exos.some(e=>dn(sx,e)>0)&&!sx.exos.some(e=>e.km));
   for(let pass=0; pass<2; pass++)
@@ -936,7 +987,8 @@ function recalcWeek(w){
       const base=costOf(sx,cur);
       cur.forEach(e=>{
         const cap=pass===0?Math.min(6,(sx.exos.find(x=>x.id===e.id).sets)+2):10;
-        if(tr[e.id]>=cap) return;
+        const vc=volCap(e); if(tr[e.id]>=Math.min(cap,vc.max) || (tr[e.id]+1)*(e.reps||1)>vc.reps) return;
+        if(!sx.exos.some(x=>x.km) && estMin(cur.map(x=>x.id===e.id?{...x,sets:x.sets+1}:x),catOf(sx))>maxDur(sx)) return;
         const inc=costOf(sx,cur.map(x=>x.id===e.id?{...x,sets:x.sets+1}:x))-base;
         if(inc>0 && inc<=gapL+1e-6 && (!best||inc>best.inc)) best={sx,id:e.id,inc};
       });
@@ -944,7 +996,7 @@ function recalcWeek(w){
     if(!best) break;
     w.trim[best.sx.id][best.id]++; gapL-=best.inc;
   }
-  if(!cmpStarted && gapL>0.1){
+  if(!cmpStarted && gapL>0.15*budgetOf()){
     // Séance complémentaire = course à allure fixe : on règle la distance (pas de 0,5 km) sur le reliquat de charge
     const exo=k=>({id:'cmp_0',name:'Course',sets:1,reps:1,kg:0,km:k,pace:CMP_PACE});
     const cc=k=>costOf({kind:'endurance',exos:[exo(k)]},[exo(k)]);
@@ -966,21 +1018,23 @@ function recalcWeek(w){
       w.moved[s.id]=d; occupied.add(d); if(heavy) heavyDays.push(d); return;
     }
   });
+  let nHeavy=keep.filter(x=>['force','puissance'].includes(catOf(x))).length;
   keep.forEach(s=>{
     const tr=w.trim[s.id]; if(!tr||isJudoS(s)||!['force','puissance'].includes(catOf(s))) return;
     const cur=s.exos.filter(e=>tr[e.id]!==undefined).map(e=>({...e,sets:tr[e.id]}));
-    if(estMin(cur)<=SPLIT_MAX_MIN) return;
+    if(estMin(cur,catOf(s))<=maxDur(s)) return;
     // les séries commencées restent sur la séance d'origine ; les exercices non commencés sont répartis en blocs de durée <= SPLIT_MAX_MIN
     const tplPart=cur.filter(e=>dn(s,e)>0), chunks=[];
     cur.filter(e=>dn(s,e)===0).forEach(e=>{
-      if(estMin(tplPart.concat([e]))<=SPLIT_MAX_MIN){ tplPart.push(e); return; }
+      if(estMin(tplPart.concat([e]),catOf(s))<=maxDur(s)){ tplPart.push(e); return; }
       const last=chunks[chunks.length-1];
-      if(last && estMin(last.concat([e]))<=SPLIT_MAX_MIN) last.push(e); else chunks.push([e]);
+      if(last && estMin(last.concat([e]),catOf(s))<=maxDur(s)) last.push(e); else chunks.push([e]);
     });
     const keepIds=new Set(tplPart.map(e=>e.id));
     chunks.forEach((ch,k)=>{
       let d=null; for(let x=startD; x<=6 && d===null; x++){ if(!occupied.has(x) && !heavyDays.some(h=>Math.abs(h-x)<2)) d=x; }
-      if(d===null) return; // aucun jour compatible : ce bloc est retiré de la semaine
+      if(d===null||nHeavy>=MAX_HEAVY||ch.length<2||estMin(ch,catOf(s))<15) return; // bloc trop petit ou plafond atteint : la semaine est un peu plus légère // aucun jour compatible ou plafond atteint : ce bloc est retiré de la semaine
+      nHeavy++;
       const sid='spl_'+s.id+'_'+k;
       w.extra.push({id:sid,name:({force:'Force',puissance:'Puissance',endurance:'Endurance'})[catOf(s)]||s.name,kind:catOf(s),day:d,extra:true,log:false,replaces:null,times:1,credits:{},exos:ch});
       w.moved[sid]=d; occupied.add(d); heavyDays.push(d);
