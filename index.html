@@ -230,6 +230,8 @@ textarea{width:100%;min-height:80px;background:var(--bg);color:var(--txt);border
 
 <script>
 /* ===== PROGRAMME : exemple à remplacer par tes séances réelles ===== */
+// Séances de discipline : n'apparaissent que pour le programme concerné
+const DISC={c:{orient:'judo',fr:'Discipline : Judo',en:'Judo practice'}};
 const TEMPLATE = [
   {id:'a', name:'Force', day:1, exos:[
     {id:'a1', name:'Back squat', sets:4, reps:5, kg:80},
@@ -395,7 +397,10 @@ let histSort='desc';
 let sm={mode:'add',day:0,target:null,revertible:false};
 
 const I18N={en:{'Réglages':'Settings','Mode sombre':'Dark mode','Personnel':'Personal','Langue':'Language','Objectif hebdomadaire':'Weekly goal','Valider la séance':'Validate session','Modifier':'Edit','Reporter':'Move','Supprimer':'Delete','Retirer':'Remove','Ajouter un exercice':'Add exercise','Annuler':'Cancel','Charges de référence (PR)':'Reference loads (PR)','Back squat':'Back squat','Front squat':'Front squat','Soulevé de terre':'Deadlift','Soulevé trap bar':'Trap bar deadlift','Soulevé de terre roumain':'Romanian deadlift','Fentes bulgares':'Bulgarian split squat','Nordic curl':'Nordic curl','Power clean':'Power clean','Hang clean':'Hang clean','Power snatch':'Power snatch','Snatch':'Snatch','Push press':'Push press','Sauts pliométriques':'Plyometric jumps','Box jumps':'Box jumps','Bench press':'Bench press','Incline bench press':'Incline bench press','Développé militaire':'Overhead press','Pompes lestées':'Weighted push-ups','Rowing barre':'Barbell row','Tractions lestées':'Weighted pull-ups','Lat pull-down':'Lat pull-down','Russian twist':'Russian twist','Gainage':'Plank','Gainage latéral':'Side plank','Fractionné course':'Running intervals','Fractionné vélo':'Bike intervals','Burpees':'Burpees','Thrusters':'Thrusters','Pinch plate':'Plate pinch','Kickback poulie':'Cable kickback','Biceps curl':'Biceps curl','Force':'Strength','Puissance':'Power','Endurance':'Endurance','Séance personnalisée':'Custom session','Course à pied':'Running','Entraînement judo':'Judo training','Séance crossfit':'Crossfit session','Jambes':'Legs','Core':'Core','Épaules':'Shoulders','Bras':'Arms','Haut du corps':'Upper body','Autres':'Other','explosivité':'explosiveness','élongation':'flexibility','endurance':'endurance','hypertrophie':'hypertrophy','force':'strength'}};
-function T(k){ return (typeof data!=='undefined'&&data.lang==='en'&&(I18N.en[k]||TR[k]))||k; }
+const FRN={'Easy run':'Footing facile','Long run':'Sortie longue','Threshold':'Seuil','Dead bug':'Gainage dos au sol','Dead hang':'Suspension à la barre','Bear crawl':'Marche à quatre pattes','Farmer carry':'Portage fermier','Front squat':'Squat avant','Goblet squat':'Squat goblet','Good morning':'Flexion avant lestée','Incline bench press':'Développé incliné','Nordic curl':'Curl nordique','Pinch plate':'Pincement de plaque','Plate core rotation':'Rotation du tronc à la plaque','Power clean':'Épaulé','Push press':'Développé poussé','Sandbag carry':'Portage de sac de sable','Snatch':'Arraché','Sledge pull':'Traction de traîneau','Mountain climbers':'Grimpeurs','Incline dumbbell press':'Développé incliné haltères','Single-leg Romanian deadlift':'Soulevé roumain unilatéral','Kettlebell swing':'Swing kettlebell','Medicine ball slam':'Lancer de medicine-ball','Sled push':'Poussée de traîneau','Hip thrust':'Hip thrust','Good morning ':'Flexion avant lestée','Spartan Race':'Spartan Race'};
+const SUBS_EN=[['montées rapides','fast hill climbs'],['modérée','moderate'],['grip, grimpe, portage','grip, climb, carry'],['Agilité','Agility'],['Préhension','Grip'],['Semaine précédente','Previous week'],['Semaine suivante','Next week'],['Réglages','Settings'],['Choisir les jours de judo','Choose judo days'],['Mode sombre','Dark mode'],['Accueil','Home'],['Aide','Help']];
+function LG(f,e){ return (typeof data!=='undefined'&&data.lang==='en')?e:f; }
+function T(k){ if(typeof data!=='undefined'&&data.lang!=='en') return FRN[k]||k; return (I18N.en[k]||TR[k])||k; }
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{weeks:{},notes:{}}}catch(e){return{weeks:{},notes:{}}}}
 function recordLedger(){
   // Journal figé : chaque variation du nombre de séries est enregistrée avec les données de l'exercice au moment de la saisie
@@ -544,19 +549,19 @@ function render(){
   const remDays=offset===0?7-todayIdx:(offset>0?7:0);
   const late=offset===0?remS.filter(s=>s.day<todayIdx):[];
   let warn='';
-  if(offset===0&&late.length) warn+=`<div class="warn">En retard : ${late.map(s=>esc(s.name)).join(', ')}</div>`;
-  if(remS.length&&remDays>0&&remS.length>remDays) warn+=`<div class="warn">${remS.length} séances restantes pour ${remDays} jour(s) : prioriser ou alléger.</div>`;
-  if(remS.length&&remDays===0&&offset<0) warn+=`<div class="warn">Semaine passée : ${remS.length} séance(s) non validée(s).</div>`;
+  if(offset===0&&late.length) warn+=`<div class="warn">${LG('En retard :','Overdue:')} ${late.map(s=>esc(s.name)).join(', ')}</div>`;
+  if(remS.length&&remDays>0&&remS.length>remDays) warn+=`<div class="warn">${LG(`${remS.length} séances restantes pour ${remDays} jour(s) : prioriser ou alléger.`,`${remS.length} remaining sessions for ${remDays} day(s): prioritise or lighten.`)}</div>`;
+  if(remS.length&&remDays===0&&offset<0) warn+=`<div class="warn">${LG(`Semaine passée : ${remS.length} séance(s) non validée(s).`,`Past week: ${remS.length} session(s) not validated.`)}</div>`;
   const hiddenA=sessions(w).filter(s=>s.day===selDay&&jDays().includes(selDay)&&!isJudoS(s));
   const hiddenHtml=hiddenA.length?`<div class="warn">${hiddenA.map(s=>esc(T(s.name))).join(', ')} : prévu un jour de judo. Accepte la semaine proposée pour la replanifier.</div>`:'';
   const rem=remS.length
-    ?`Reste : ${remS.map(s=>esc(s.name)).join(' · ')}`
+    ?`${LG('Reste :','Remaining:')} ${remS.map(s=>esc(s.name)).join(' · ')}`
     :'Toutes les séances de la semaine sont validées ✓';
   document.getElementById('main').innerHTML=`
     <div class="sum">
       <button class="sumh" data-sumtoggle="1"><span>${T('Objectif hebdomadaire')}</span><span><b>${pct}%</b> ${sumOpen?'▲':'▼'}</span></button>
       <div class="bar"><div class="${pct>100?'over':''}" style="width:${Math.min(pct,100)}%"></div></div>
-      ${sumOpen?`<div class="sumd"><div class="muted" style="margin-bottom:6px"><b>${totD}/${totP}</b> séries validées${extraP?` · plan ${extraP>0?'+':''}${extraP} séries`:''}</div>`:''}
+      ${sumOpen?`<div class="sumd"><div class="muted" style="margin-bottom:6px"><b>${totD}/${totP}</b> ${LG('séries validées','sets validated')}${extraP?` · ${LG('plan','plan')} ${extraP>0?'+':''}${extraP} ${LG('séries','sets')}`:''}</div>`:''}
       ${sumOpen?`${ALL.flatMap(s=>s.exos.map(e=>{const d=Math.min(w.sets[e.id]||0,e.sets); const dots=Array.from({length:e.sets},(_,i)=>`<i class="dot ${i<d?'on':''}"></i>`).join(''); return `<div class="row"><span>${esc(s.name)} · ${esc(e.name)}</span><span class="dots">${dots}</span></div>`})).join('')}`:''}
       ${sumOpen?warn+'</div>':''}
     </div>
@@ -790,12 +795,14 @@ function openModifyMenu(id){
 function renderMenu(){
   const ts=sm.mode==='modify'?sessions(W()).find(x=>x.id===sm.target):null;
   const canDel=!!ts&&!W().done[ts.id]&&!ts.extra&&!ts.log&&!ts.exos.some(e=>(W().sets[e.id]||0)>0);
-  document.getElementById('modal').innerHTML=`    <button class="opt" data-opt="course">Course à pied</button>
-    <button class="opt" data-opt="crossfit">Séance crossfit</button>
-    ${TEMPLATE.map(s=>`<button class="opt" data-opt="${s.id}">${esc(s.name)}</button>`).join('')}
-    ${sm.revertible?'<button class="opt" data-revert="1">↶ Rétablir la séance prévue</button>':''}
-    <button class="opt" data-opt="perso">Séance personnalisée</button>
-    <button class="txtclose" data-close="1">Annuler</button>${canDel?'<button class="back" data-delsess="1" style="color:#e5484d;margin-top:8px">Supprimer la séance</button>':''}`;
+  const po=(data.profile||{}).orient||'judo';
+  const tplOpts=TEMPLATE.filter(s=>!DISC[s.id]||DISC[s.id].orient===po).map(s=>`<button class="opt" data-opt="${s.id}">${esc(DISC[s.id]?LG(DISC[s.id].fr,DISC[s.id].en):T(s.name))}</button>`).join('');
+  document.getElementById('modal').innerHTML=`    <button class="opt" data-opt="course">${T('Course à pied')}</button>
+    <button class="opt" data-opt="crossfit">${T('Séance crossfit')}</button>
+    ${tplOpts}
+    ${sm.revertible?`<button class="opt" data-revert="1">↶ ${T('Rétablir la séance prévue')}</button>`:''}
+    <button class="opt" data-opt="perso">${T('Séance personnalisée')}</button>
+    <button class="txtclose" data-close="1">${T('Annuler')}</button>${canDel?`<button class="back" data-delsess="1" style="color:#e5484d;margin-top:8px">${T('Supprimer la séance')}</button>`:''}`;
   document.getElementById('ov').classList.add('show');
 }
 function showAddDetail(k){
@@ -1632,142 +1639,160 @@ function openLang(){
   document.getElementById('ov').classList.add('show');
 }
 function setLang(l){ data.lang=l; save(); render(); openSettings(); }
-const TR={'Ajouter une séance':'Add a session','Moyenne':'Average','Séances par semaine':'Sessions per week','Toutes les séances de la semaine sont validées ✓':'All sessions of the week are done ✓','Programme':'Program','Sous-programme':'Sub-program','Semaine':'Week','Régularité':'Consistency','Jours d’entraînement':'Training days','Séances par jour de la semaine':'Sessions per weekday','Jour le plus entraîné':'Most trained day','Séances par semaine':'Sessions per week','Exercice le plus exécuté':'Most performed exercise','séries':'sets','reps':'reps','Pas encore assez de semaines.':'Not enough weeks yet.','Aucune série validée pour l’instant.':'No validated set yet.','S’entraîner':'Training','Accueil':'Home','Effectuées aujourd’hui':'Completed today','Restantes aujourd’hui':'Remaining today','Séances restantes':'Remaining sessions','Séances restantes cette semaine':'Remaining sessions this week','Toutes les séances du jour sont validées ✓':'All of today’s sessions are done ✓','Voir la semaine':'View the week','Aucune séance prévue aujourd’hui':'No session planned today','Mes infos':'My info','Charge de référence PR':'PR reference load','Préférences de l’app':'App preferences','Complément':'Complement','Serveur indisponible : mode local':'Server unavailable: local mode','Mode local':'Local mode','Renfo':'Strength','Aérobie':'Aerobic','Marche':'Walk','Natation':'Swimming','Profil':'Profile','Voulez-vous vous déconnecter ?':'Do you want to sign out?','Mot de passe':'Password','Compte':'Account','Se connecter':'Sign in','Se déconnecter':'Sign out','Connecté':'Signed in','Code envoyé à':'Code sent to','Code':'Code','Adresse e-mail':'E-mail address','Recevoir le code':'Send code','Valider':'Confirm','Retour':'Back','Déconnecté':'Signed out','Données synchronisées':'Data synced','Synchronisation impossible, sauvegarde locale conservée':'Sync failed, local copy kept','Cette semaine':'This week','Semaine proposée':'Proposed week','Appliquer':'Apply','Garder':'Keep','Semaine inchangée':'Week unchanged','retirée, budget hebdomadaire atteint':'removed, weekly budget reached','Séance de judo':'Judo session','Judo':'Judo','Allure de seuil : effort soutenu, juste sous le seuil lactique, phrases courtes possibles.':'Threshold pace: sustained effort, just below lactate threshold, short sentences possible.','Échauffement de 10 minutes à allure facile':'10-minute warm-up at easy pace','Bloc soutenu à allure de seuil, sans accélérer':'Sustained block at threshold pace, no surging','Retour au calme de 10 minutes':'10-minute cool-down','Montées rapides en côte pour la puissance et la force des jambes. Efforts courts, récupération complète.':'Short fast hill climbs for leg power and strength. Short efforts, full recovery.','Départ en bas de côte, buste légèrement incliné':'Start at the foot of the hill, torso slightly leaned forward','Montée rapide en gardant la cadence et une foulée courte':'Climb fast, keeping cadence and a short stride','Descente lente, retour au bas de la côte pour récupérer':'Walk or jog slowly back down to recover','Sortie longue à allure facile, pour l’endurance et l’économie de course. Durée croissante au fil des semaines.':'Long easy run for endurance and running economy. Duration grows over the weeks.','Départ très progressif, premiers kilomètres lents':'Very gradual start, first kilometres slow','Allure constante, hydratation et alimentation si la sortie dépasse 60 min':'Steady pace; hydrate and fuel if the run exceeds 60 min','Fin de sortie contrôlée, sans accélération':'Controlled finish, no surge','Footing court à allure facile, conversation possible. Il construit la base du volume hebdomadaire et favorise la récupération.':'Short easy run at a comfortable pace, conversation possible. It builds the weekly volume base and aids recovery.','Départ progressif, 5 minutes de marche ou de trot':'Gradual start, 5 minutes of walking or easy jogging','Allure stable, respiration maîtrisée, foulée relâchée':'Steady pace, controlled breathing, relaxed stride','Retour au calme avec étirements légers':'Cool-down with light stretching','Maintien d’une plaque serrée entre les doigts et le pouce, pour la force de préhension et l’endurance des avant-bras.':'Holding a plate pinched between fingers and thumb, for grip strength and forearm endurance.','Plaque saisie à deux mains, pincée à la verticale':'Plate pinched with both hands, held vertically','Maintien du poids, épaules basses':'Hold the weight, shoulders down','Relâchement contrôlé, sans lâcher la plaque':'Controlled release, plate kept pinched','Montée de la corde avec les bras et les jambes, pour les obstacles Spartan et la préhension.':'Rope climb with arms and legs, for Spartan obstacles and grip.','Corde saisie, jambes enroulées ou en appui':'Rope gripped, legs wrapped or pressing','Traction des bras et montée par les jambes':'Pull with the arms and climb with the legs','Descente contrôlée, mains serrées':'Controlled descent, hands tight','Suspension libre à la barre, bras tendus, pour la préhension et la santé des épaules.':'Free hang from the bar, arms straight, for grip strength and shoulder health.','Prise pronation, bras tendus, épaules actives':'Overhand grip, arms straight, shoulders active','Maintien le plus longtemps possible, sans balancement':'Hold as long as possible, no swinging','Relâchement contrôlé':'Controlled release','Pas de séance ce jour.':'No session this day.','+ Ajouter une séance':'+ Add a session','Toutes les séances de la semaine sont validées ✓':'All sessions of the week are validated ✓','Ajouter une séance':'Add a session','Modifier la séance':'Edit session','Retour':'Back','Rétablir la séance prévue':'Restore planned session','Rétablir la séance prévue':'Restore planned session','Durée (min)':'Duration (min)','RPE (1 à 10)':'RPE (1 to 10)','Dénivelé + (m)':'Elevation gain (m)','Distance (km)':'Distance (km)','Séance rapide (côtes, fractionné)':'Fast session (hills, intervals)','Enregistrer la course':'Save run','Course enregistrée':'Run saved','Unités de charge':'Load units','Séries créditées':'Sets credited','Répartition':'Split','Objectif semaine':'Week goal','Dernière séance prévue':'Last planned session','Il ne reste aucune autre séance cette semaine. Tu peux la replanifier à un autre jour.':'No other session left this week. You can reschedule it to another day.','Supprimer cette séance ?':'Delete this session?','La charge de cette séance sera réintégrée aux différentes autres séances restantes.':'Its load will be redistributed to the other remaining sessions.','Choisis le nouveau jour':'Choose the new day','Séance reportée':'Session moved','Séance supprimée':'Session deleted','Séance ajoutée':'Session added','Exercice ajouté':'Exercise added','Exercice retiré':'Exercise removed','Séance retirée':'Session removed','Séance personnalisée enregistrée':'Custom session saved','Séance validée':'Session validated','Séance remise en cours':'Session reopened','Semaine recalculée':'Week recalculated','Charges recalculées':'Loads recalculated','Profil enregistré':'Profile saved','Indique au moins une série':'Enter at least one set','Indique la durée et le RPE':'Enter duration and RPE','Max des séries':'Max sets','Séries remises à 0':'Sets reset to 0','Profil':'Profile','Sexe':'Sex','Homme':'Male','Femme':'Female','Âge':'Age','Taille (cm)':'Height (cm)','Poids (kg)':'Weight (kg)','Sport pratiqué':'Sport','Plan d’entraînement':'Training plan','Catégorie visée (kg)':'Target category (kg)','Maintien':'Maintenance','Prise de masse':'Weight gain','Sèche':'Cutting','Préparation judo':'Judo preparation','Préparation marathon':'Marathon preparation','Format Spartan':'Spartan format','Historique':'History','Total poussé :':'Total lifted:','Aucune série enregistrée pour l’instant.':'No sets recorded yet.','Indique le nombre de séries pour chaque exercice':'Enter the number of sets for each exercise','Indique les séries effectuées pour chaque exercice':'Enter the sets performed for each exercise','Ajouter des exercices':'Add exercises','Ajouter à la séance':'Add to session','Enregistrer la séance':'Save session','Nombre de séances effectuées':'Sessions completed','Séries à effectuer':'Sets to perform','Commentaire':'Comment','Retirer cet exercice':'Remove this exercise','Pas encore de description pour cet exercice.':'No description yet for this exercise.','Départ':'Start','Phase centrale':'Middle phase','Fin du mouvement':'End of movement','Énergie':'Energy','Besoin journalier':'Daily requirement','Protéines':'Protein','Glucides':'Carbohydrates','Lipides':'Fat','Repas conseillé':'Suggested meals','Matin':'Morning','Midi':'Lunch','Soir':'Evening','Collation':'Snack','Touche en dehors pour fermer':'Tap outside to close','Renseigne ton profil (Réglages › Personnel) pour voir tes besoins.':'Fill in your profile (Settings › Personal) to see your needs.','Saisis ton PR : les charges prévues sont recalculées en % selon les répétitions. Vide = charge de départ.':'Enter your PR: planned loads are recalculated as a % of it based on reps. Empty = starting load.','Maintien : option la plus stable pendant un bloc d’entraînement chargé.':'Maintenance: the most stable option during a heavy training block.','Sprint : 5 km, environ 20 obstacles.':'Sprint: 5 km, about 20 obstacles.','Super : 10 km, environ 25 obstacles.':'Super: 10 km, about 25 obstacles.','Beast : 21 km, environ 30 obstacles.':'Beast: 21 km, about 30 obstacles.','Ultra : 50 km, environ 60 obstacles.':'Ultra: 50 km, about 60 obstacles.','Choisis un format Spartan.':'Choose a Spartan format.','Pendant la préparation judo, un déficit doit rester encadré pour ne pas nuire à la force et à la récupération.':'During judo preparation, any deficit must stay supervised so it does not hurt strength and recovery.','Marathon : le volume hebdomadaire se pilote en kilomètres, avec une sortie longue par semaine. Hausse de volume limitée à environ 10 % par semaine.':'Marathon: weekly volume is managed in kilometres, with one long run per week. Volume increase limited to about 10% per week.','Ajouter':'Add','Course à pied':'Running','Entraînement judo':'Judo training','Séance crossfit':'Crossfit session','Séance personnalisée':'Custom session','Spartan Race':'Spartan Race','Judo':'Judo','Fitness':'Fitness','Préparation physique judo':'Judo physical preparation','Mode sombre':'Dark mode','Personnel':'Personal','Réglages':'Settings','Langue':'Language','Fermer':'Close','Annuler':'Cancel','Enregistrer':'Save','Ouvrir':'Open','Français':'Français','Valider':'Finish','Terminé':'Finished','Sledge pull':'Sledge pull','Plate core rotation':'Plate core rotation','Pompes':'Push-ups','Dips':'Dips','Développé incliné haltères':'Incline dumbbell press','Face pull':'Face pull','Tirage horizontal':'Seated row','Hip thrust':'Hip thrust','Goblet squat':'Goblet squat','Good morning':'Good morning','Soulevé de terre unilatéral':'Single-leg Romanian deadlift','Pont fessier':'Glute bridge','Dead bug':'Dead bug','Bird dog':'Bird dog','Mountain climbers':'Mountain climbers','Relevé de jambes suspendu':'Hanging leg raise','Suspension (dead hang)':'Dead hang','Farmer carry':'Farmer carry','Sandbag carry':'Sandbag carry','Bear crawl':'Bear crawl','Montée de corde':'Rope climb','Strides (accélérations)':'Strides','Kettlebell swing':'Kettlebell swing','Medicine ball slam':'Medicine ball slam','Sled push':'Sled push','Uchi-komi':'Uchi-komi','Randori':'Randori','Judo technique':'Judo technique','Élévation mollets':'Calf raises','Step-up':'Step-up','Fentes marchées':'Walking lunges','Montées de genoux':'High knees','Pas chassés':'Shuffles','Course en côte':'Hill sprints','Easy run':'Easy run','Threshold':'Threshold','Long run':'Long run','Préparation course (général)':'General running preparation','Distance visée':'Target distance','Semi-marathon':'Half marathon','Marathon':'Marathon'};
+const TR={'Séance crossfit':'Crossfit session','Supprimer la séance':'Delete session','Discipline : Judo':'Judo practice','Semaine du':'Week of','Programme mis à jour':'Program updated','Jour réservé au judo':'Judo day','Sauvegarde distante échouée':'Remote save failed','Export enregistré':'Export saved','Export refusé ou indisponible':'Export refused or unavailable','Séance rétablie':'Session restored','Distance et allure requises':'Distance and pace required','Exercice validé':'Exercise validated','Indique la distance et l’allure réelle.':'Enter the actual distance and pace.','mn/km':'min/km','Ajouter une séance':'Add a session','Moyenne':'Average','Séances par semaine':'Sessions per week','Toutes les séances de la semaine sont validées ✓':'All sessions of the week are done ✓','Programme':'Program','Sous-programme':'Sub-program','Semaine':'Week','Régularité':'Consistency','Jours d’entraînement':'Training days','Séances par jour de la semaine':'Sessions per weekday','Jour le plus entraîné':'Most trained day','Séances par semaine':'Sessions per week','Exercice le plus exécuté':'Most performed exercise','séries':'sets','reps':'reps','Pas encore assez de semaines.':'Not enough weeks yet.','Aucune série validée pour l’instant.':'No validated set yet.','S’entraîner':'Training','Accueil':'Home','Effectuées aujourd’hui':'Completed today','Restantes aujourd’hui':'Remaining today','Séances restantes':'Remaining sessions','Séances restantes cette semaine':'Remaining sessions this week','Toutes les séances du jour sont validées ✓':'All of today’s sessions are done ✓','Voir la semaine':'View the week','Aucune séance prévue aujourd’hui':'No session planned today','Mes infos':'My info','Charge de référence PR':'PR reference load','Préférences de l’app':'App preferences','Complément':'Complement','Serveur indisponible : mode local':'Server unavailable: local mode','Mode local':'Local mode','Renfo':'Strength','Aérobie':'Aerobic','Marche':'Walk','Natation':'Swimming','Profil':'Profile','Voulez-vous vous déconnecter ?':'Do you want to sign out?','Mot de passe':'Password','Compte':'Account','Se connecter':'Sign in','Se déconnecter':'Sign out','Connecté':'Signed in','Code envoyé à':'Code sent to','Code':'Code','Adresse e-mail':'E-mail address','Recevoir le code':'Send code','Valider':'Confirm','Retour':'Back','Déconnecté':'Signed out','Données synchronisées':'Data synced','Synchronisation impossible, sauvegarde locale conservée':'Sync failed, local copy kept','Cette semaine':'This week','Semaine proposée':'Proposed week','Appliquer':'Apply','Garder':'Keep','Semaine inchangée':'Week unchanged','retirée, budget hebdomadaire atteint':'removed, weekly budget reached','Séance de judo':'Judo session','Judo':'Judo','Allure de seuil : effort soutenu, juste sous le seuil lactique, phrases courtes possibles.':'Threshold pace: sustained effort, just below lactate threshold, short sentences possible.','Échauffement de 10 minutes à allure facile':'10-minute warm-up at easy pace','Bloc soutenu à allure de seuil, sans accélérer':'Sustained block at threshold pace, no surging','Retour au calme de 10 minutes':'10-minute cool-down','Montées rapides en côte pour la puissance et la force des jambes. Efforts courts, récupération complète.':'Short fast hill climbs for leg power and strength. Short efforts, full recovery.','Départ en bas de côte, buste légèrement incliné':'Start at the foot of the hill, torso slightly leaned forward','Montée rapide en gardant la cadence et une foulée courte':'Climb fast, keeping cadence and a short stride','Descente lente, retour au bas de la côte pour récupérer':'Walk or jog slowly back down to recover','Sortie longue à allure facile, pour l’endurance et l’économie de course. Durée croissante au fil des semaines.':'Long easy run for endurance and running economy. Duration grows over the weeks.','Départ très progressif, premiers kilomètres lents':'Very gradual start, first kilometres slow','Allure constante, hydratation et alimentation si la sortie dépasse 60 min':'Steady pace; hydrate and fuel if the run exceeds 60 min','Fin de sortie contrôlée, sans accélération':'Controlled finish, no surge','Footing court à allure facile, conversation possible. Il construit la base du volume hebdomadaire et favorise la récupération.':'Short easy run at a comfortable pace, conversation possible. It builds the weekly volume base and aids recovery.','Départ progressif, 5 minutes de marche ou de trot':'Gradual start, 5 minutes of walking or easy jogging','Allure stable, respiration maîtrisée, foulée relâchée':'Steady pace, controlled breathing, relaxed stride','Retour au calme avec étirements légers':'Cool-down with light stretching','Maintien d’une plaque serrée entre les doigts et le pouce, pour la force de préhension et l’endurance des avant-bras.':'Holding a plate pinched between fingers and thumb, for grip strength and forearm endurance.','Plaque saisie à deux mains, pincée à la verticale':'Plate pinched with both hands, held vertically','Maintien du poids, épaules basses':'Hold the weight, shoulders down','Relâchement contrôlé, sans lâcher la plaque':'Controlled release, plate kept pinched','Montée de la corde avec les bras et les jambes, pour les obstacles Spartan et la préhension.':'Rope climb with arms and legs, for Spartan obstacles and grip.','Corde saisie, jambes enroulées ou en appui':'Rope gripped, legs wrapped or pressing','Traction des bras et montée par les jambes':'Pull with the arms and climb with the legs','Descente contrôlée, mains serrées':'Controlled descent, hands tight','Suspension libre à la barre, bras tendus, pour la préhension et la santé des épaules.':'Free hang from the bar, arms straight, for grip strength and shoulder health.','Prise pronation, bras tendus, épaules actives':'Overhand grip, arms straight, shoulders active','Maintien le plus longtemps possible, sans balancement':'Hold as long as possible, no swinging','Relâchement contrôlé':'Controlled release','Pas de séance ce jour.':'No session this day.','+ Ajouter une séance':'+ Add a session','Toutes les séances de la semaine sont validées ✓':'All sessions of the week are validated ✓','Ajouter une séance':'Add a session','Modifier la séance':'Edit session','Retour':'Back','Rétablir la séance prévue':'Restore planned session','Rétablir la séance prévue':'Restore planned session','Durée (min)':'Duration (min)','RPE (1 à 10)':'RPE (1 to 10)','Dénivelé + (m)':'Elevation gain (m)','Distance (km)':'Distance (km)','Séance rapide (côtes, fractionné)':'Fast session (hills, intervals)','Enregistrer la course':'Save run','Course enregistrée':'Run saved','Unités de charge':'Load units','Séries créditées':'Sets credited','Répartition':'Split','Objectif semaine':'Week goal','Dernière séance prévue':'Last planned session','Il ne reste aucune autre séance cette semaine. Tu peux la replanifier à un autre jour.':'No other session left this week. You can reschedule it to another day.','Supprimer cette séance ?':'Delete this session?','La charge de cette séance sera réintégrée aux différentes autres séances restantes.':'Its load will be redistributed to the other remaining sessions.','Choisis le nouveau jour':'Choose the new day','Séance reportée':'Session moved','Séance supprimée':'Session deleted','Séance ajoutée':'Session added','Exercice ajouté':'Exercise added','Exercice retiré':'Exercise removed','Séance retirée':'Session removed','Séance personnalisée enregistrée':'Custom session saved','Séance validée':'Session validated','Séance remise en cours':'Session reopened','Semaine recalculée':'Week recalculated','Charges recalculées':'Loads recalculated','Profil enregistré':'Profile saved','Indique au moins une série':'Enter at least one set','Indique la durée et le RPE':'Enter duration and RPE','Max des séries':'Max sets','Séries remises à 0':'Sets reset to 0','Profil':'Profile','Sexe':'Sex','Homme':'Male','Femme':'Female','Âge':'Age','Taille (cm)':'Height (cm)','Poids (kg)':'Weight (kg)','Sport pratiqué':'Sport','Plan d’entraînement':'Training plan','Catégorie visée (kg)':'Target category (kg)','Maintien':'Maintenance','Prise de masse':'Weight gain','Sèche':'Cutting','Préparation judo':'Judo preparation','Préparation marathon':'Marathon preparation','Format Spartan':'Spartan format','Historique':'History','Total poussé :':'Total lifted:','Aucune série enregistrée pour l’instant.':'No sets recorded yet.','Indique le nombre de séries pour chaque exercice':'Enter the number of sets for each exercise','Indique les séries effectuées pour chaque exercice':'Enter the sets performed for each exercise','Ajouter des exercices':'Add exercises','Ajouter à la séance':'Add to session','Enregistrer la séance':'Save session','Nombre de séances effectuées':'Sessions completed','Séries à effectuer':'Sets to perform','Commentaire':'Comment','Retirer cet exercice':'Remove this exercise','Pas encore de description pour cet exercice.':'No description yet for this exercise.','Départ':'Start','Phase centrale':'Middle phase','Fin du mouvement':'End of movement','Énergie':'Energy','Besoin journalier':'Daily requirement','Protéines':'Protein','Glucides':'Carbohydrates','Lipides':'Fat','Repas conseillé':'Suggested meals','Matin':'Morning','Midi':'Lunch','Soir':'Evening','Collation':'Snack','Touche en dehors pour fermer':'Tap outside to close','Renseigne ton profil (Réglages › Personnel) pour voir tes besoins.':'Fill in your profile (Settings › Personal) to see your needs.','Saisis ton PR : les charges prévues sont recalculées en % selon les répétitions. Vide = charge de départ.':'Enter your PR: planned loads are recalculated as a % of it based on reps. Empty = starting load.','Maintien : option la plus stable pendant un bloc d’entraînement chargé.':'Maintenance: the most stable option during a heavy training block.','Sprint : 5 km, environ 20 obstacles.':'Sprint: 5 km, about 20 obstacles.','Super : 10 km, environ 25 obstacles.':'Super: 10 km, about 25 obstacles.','Beast : 21 km, environ 30 obstacles.':'Beast: 21 km, about 30 obstacles.','Ultra : 50 km, environ 60 obstacles.':'Ultra: 50 km, about 60 obstacles.','Choisis un format Spartan.':'Choose a Spartan format.','Pendant la préparation judo, un déficit doit rester encadré pour ne pas nuire à la force et à la récupération.':'During judo preparation, any deficit must stay supervised so it does not hurt strength and recovery.','Marathon : le volume hebdomadaire se pilote en kilomètres, avec une sortie longue par semaine. Hausse de volume limitée à environ 10 % par semaine.':'Marathon: weekly volume is managed in kilometres, with one long run per week. Volume increase limited to about 10% per week.','Ajouter':'Add','Course à pied':'Running','Entraînement judo':'Judo training','Séance crossfit':'Crossfit session','Séance personnalisée':'Custom session','Spartan Race':'Spartan Race','Judo':'Judo','Fitness':'Fitness','Préparation physique judo':'Judo physical preparation','Mode sombre':'Dark mode','Personnel':'Personal','Réglages':'Settings','Langue':'Language','Fermer':'Close','Annuler':'Cancel','Enregistrer':'Save','Ouvrir':'Open','Français':'Français','Valider':'Finish','Terminé':'Finished','Sledge pull':'Sledge pull','Plate core rotation':'Plate core rotation','Pompes':'Push-ups','Dips':'Dips','Développé incliné haltères':'Incline dumbbell press','Face pull':'Face pull','Tirage horizontal':'Seated row','Hip thrust':'Hip thrust','Goblet squat':'Goblet squat','Good morning':'Good morning','Soulevé de terre unilatéral':'Single-leg Romanian deadlift','Pont fessier':'Glute bridge','Dead bug':'Dead bug','Bird dog':'Bird dog','Mountain climbers':'Mountain climbers','Relevé de jambes suspendu':'Hanging leg raise','Suspension (dead hang)':'Dead hang','Farmer carry':'Farmer carry','Sandbag carry':'Sandbag carry','Bear crawl':'Bear crawl','Montée de corde':'Rope climb','Strides (accélérations)':'Strides','Kettlebell swing':'Kettlebell swing','Medicine ball slam':'Medicine ball slam','Sled push':'Sled push','Uchi-komi':'Uchi-komi','Randori':'Randori','Judo technique':'Judo technique','Élévation mollets':'Calf raises','Step-up':'Step-up','Fentes marchées':'Walking lunges','Montées de genoux':'High knees','Pas chassés':'Shuffles','Course en côte':'Hill sprints','Easy run':'Easy run','Threshold':'Threshold','Long run':'Long run','Préparation course (général)':'General running preparation','Distance visée':'Target distance','Semi-marathon':'Half marathon','Marathon':'Marathon'};
+function subsEN(v){ let r=String(v); for(const [a,b] of SUBS_EN) r=r.split(a).join(b); return r; }
+const ORIG_ATTR=new WeakMap();
+function translateAttrs(){
+  const en=!!(data&&data.lang==='en');
+  document.querySelectorAll('[aria-label],[title],[placeholder]').forEach(el=>{
+    const o=ORIG_ATTR.get(el)||{}; ORIG_ATTR.set(el,o);
+    ['aria-label','title','placeholder'].forEach(a=>{
+      if(!el.hasAttribute(a)) return;
+      if(o[a]===undefined) o[a]=el.getAttribute(a);
+      const v=o[a], t=en?(TR[v.trim()]||subsEN(v)):v;
+      if(el.getAttribute(a)!==t) el.setAttribute(a,t);
+    });
+  });
+}
 function translateDom(){
+  translateAttrs();
   if(!data||data.lang!=='en') return;
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); const nodes=[];
   while(w.nextNode()) nodes.push(w.currentNode);
-  nodes.forEach(n=>{ const p=n.parentElement; if(!p||p.closest('script,style')) return; const k=n.nodeValue.trim(); const v=TR[k]; if(v&&k!==v){ n.nodeValue=n.nodeValue.replace(k,v); } });
+  nodes.forEach(n=>{ const p=n.parentElement; if(!p||p.closest('script,style')) return; const k=n.nodeValue.trim(); const v=TR[k];
+    if(v&&k!==v){ n.nodeValue=n.nodeValue.replace(k,v); }
+    else { const sv=subsEN(n.nodeValue); if(sv!==n.nodeValue) n.nodeValue=sv; } });
 }
 new MutationObserver(translateDom).observe(document.body,{childList:true,subtree:true,characterData:true});
 
 function openHelp(){
   ntMode='form';
+  const X=(f,e)=>data.lang==='en'?e:f;
   const H=t=>`<div style="margin:34px 0 14px;text-align:center"><span style="display:block;width:44px;height:2px;margin:0 auto 14px;border-radius:2px;background:var(--line)"></span><div style="font-family:Gilroy,Montserrat,sans-serif;font-weight:700;font-size:15px;letter-spacing:.02em;color:var(--accInk)">${t}</div></div>`;
   const H2=t=>`<div style="font-weight:700;font-size:13px;margin:18px 0 8px;color:var(--mut)">${t}</div>`;
   const P=t=>`<div style="font-size:13px;line-height:1.6;margin:0 0 14px">${t}</div>`;
   const L=items=>`<ul style="margin:0 0 14px 18px;padding:0;font-size:13px;line-height:1.6">${items.map(i=>`<li style="margin-bottom:12px">${i}</li>`).join('')}</ul>`;
-  document.getElementById('ntb').innerHTML=`<h3>Aide</h3>
-  ${H('Vue d’ensemble')}
-  ${P('L’application prépare ta semaine selon ton plan. Elle prévoit les séances, mesure ce que tu réalises, puis réajuste les séances restantes de la semaine pour approcher l’objectif hebdomadaire.')}
+  document.getElementById('ntb').innerHTML=`<h3>${X('Aide','Help')}</h3>
+  ${H(X('Vue d’ensemble','Overview'))}
+  ${P(X('L’application prépare ta semaine selon ton plan. Elle prévoit les séances, mesure ce que tu réalises, puis réajuste les séances restantes de la semaine pour approcher l’objectif hebdomadaire.','The app plans your week from your programme. It schedules sessions, measures what you actually complete, then adjusts the remaining sessions of the week to get close to the weekly goal.'))}
   ${L([
-   '<b>Plan</b> : tu choisis un programme (judo, course à pied, Spartan, remise en forme) dans le profil.',
-   '<b>Semaine</b> : les séances prévues apparaissent dans le calendrier.',
-   '<b>Validation</b> : tu saisis les séries réalisées, puis tu valides la séance. La notification nutritionnelle affiche la dépense estimée.',
-   '<b>Recalcul</b> : il a lieu à la validation d’une séance, à l’ajout d’une séance ou d’un exercice, et à l’enregistrement du profil.'
+   X('<b>Plan</b> : tu choisis un programme (judo, course à pied, Spartan ou remise en forme) dans le profil.','<b>Plan</b>: you choose a programme (judo, running, Spartan or fitness) in your profile.'),
+   X('<b>Semaine</b> : les séances prévues apparaissent dans le calendrier.','<b>Week</b>: planned sessions appear in the calendar.'),
+   X('<b>Validation</b> : tu saisis les séries réalisées, puis tu valides la séance. La notification nutritionnelle affiche la dépense estimée.','<b>Validation</b>: enter the sets you completed, then validate the session. The nutrition notice shows the estimated energy expenditure.'),
+   X('<b>Recalcul</b> : il a lieu à la validation d’une séance, à l’ajout d’une séance ou d’un exercice, et à l’enregistrement du profil.','<b>Recalculation</b>: it happens when a session is validated, when a session or exercise is added, and when the profile is saved.')
   ])}
-  ${H('Accueil')}
-  ${P('La page Accueil s’ouvre après connexion. Elle résume la journée et la semaine.')}
+  ${H(X('Accueil','Home'))}
+  ${P(X('La page Accueil s’ouvre après connexion. Elle résume la journée et la semaine.','The Home page opens after sign-in. It summarises the day and the week.'))}
   ${L([
-   '<b>Programme</b> : le plan et le sous-programme en cours, sur une seule ligne.',
-   '<b>Séances restantes cette semaine</b> : les séances non validées, avec leur jour et leur numéro.',
-   '<b>Régularité</b> : « Jour le plus entraîné » compte les séances validées par jour de la semaine. « Séances par semaine » affiche une barre par semaine, de 0 à 7 : la semaine en cours est pleine, les précédentes sont en contour. La moyenne hebdomadaire figure à droite du titre.',
-   '<b>Exercice le plus exécuté</b> : l’exercice qui cumule le plus de séries validées depuis le début.',
-   '<b>S’entraîner</b> : ouvre le calendrier de la semaine.'
+   X('<b>Programme</b> : le plan et le sous-programme en cours, sur une seule ligne.','<b>Program</b>: the current plan and sub-program, on one line.'),
+   X('<b>Séances restantes cette semaine</b> : les séances non validées, avec leur jour et leur numéro.','<b>Remaining sessions this week</b>: sessions not yet validated, with their day and number.'),
+   X('<b>Régularité</b> : « Jour le plus entraîné » compte les séances validées par jour de la semaine. « Séances par semaine » affiche une barre par semaine, de 0 à 7 : la semaine en cours est pleine, les précédentes sont en contour. La moyenne hebdomadaire figure à droite du titre.','<b>Consistency</b>: “Most trained day” counts validated sessions per weekday. “Sessions per week” shows one bar per week, from 0 to 7: the current week is filled, previous weeks are outlined. The weekly average is shown on the right of the title.'),
+   X('<b>Exercice le plus exécuté</b> : l’exercice qui cumule le plus de séries validées depuis le début.','<b>Most performed exercise</b>: the exercise with the most validated sets since the start.'),
+   X('<b>S’entraîner</b> : ouvre le calendrier de la semaine.','<b>Training</b>: opens the week calendar.')
   ])}
-  ${H('Paramétrage')}
-  ${H2('Réglages')}
+  ${H(X('Paramétrage','Setup'))}
+  ${H2(X('Réglages','Settings'))}
   ${L([
-   '<b>Mode sombre</b> : bascule l’affichage clair ou sombre.',
-   '<b>Langue</b> : français ou anglais, pour toute l’interface.',
-   '<b>Aide</b> : ce guide.'
+   X('<b>Mode sombre</b> : bascule l’affichage clair ou sombre.','<b>Dark mode</b>: switches between light and dark display.'),
+   X('<b>Langue</b> : français ou anglais, pour toute l’interface.','<b>Language</b>: French or English, for the whole interface.'),
+   X('<b>Aide</b> : ce guide.','<b>Help</b>: this guide.')
   ])}
-  ${H2('Profil')}
+  ${H2(X('Profil','Profile'))}
   ${L([
-   '<b>Mes infos</b> : sexe, âge, taille, poids. Ils servent au calcul énergétique et au budget de charge (le poids intervient directement). Enregistrer met à jour le profil et recalcule la semaine.',
-   '<b>Charge de référence PR</b> : saisis la charge, la durée ou la répétition de référence par exercice, rangée par catégorie.',
-   '<b>Historique</b> : le total poussé et les séries validées.',
-   '<b>Compte</b> : connexion ou déconnexion.'
+   X('<b>Mes infos</b> : sexe, âge, taille, poids. Ils servent au calcul énergétique et au budget de charge (le poids intervient directement). Enregistrer met à jour le profil et recalcule la semaine.','<b>My info</b>: sex, age, height, weight. They drive the energy calculation and the load budget (weight counts directly). Save updates the profile and recalculates the week.'),
+   X('<b>Charge de référence PR</b> : saisis la charge, la durée ou la répétition de référence par exercice, rangée par catégorie.','<b>PR reference load</b>: enter the reference load, duration or reps per exercise, grouped by category.'),
+   X('<b>Historique</b> : le total poussé et les séries validées.','<b>History</b>: total lifted and validated sets.'),
+   X('<b>Compte</b> : connexion ou déconnexion.','<b>Account</b>: sign in or sign out.')
   ])}
-  ${H2('Objectif et plan')}
+  ${H2(X('Objectif et plan','Goal and plan'))}
   ${L([
-   '<b>Plan d’entraînement</b> : judo, course à pied, Spartan ou remise en forme.',
-   '<b>Sous-programme</b> : précise le plan choisi (catégorie de poids en judo, distance en course, format en Spartan, objectif en remise en forme). Il adapte le volume et les efforts des séances.',
-   '<b>Mode judo</b> : non compétitif ou compétitif. En compétitif, le judo suit un cycle de 4 semaines et un bloc « Conditionnement » s’ajoute à la semaine ; le budget de charge augmente légèrement.',
-   '<b>Objectif</b> (maintien, prise de masse, sèche) : visible pour le judo et la remise en forme, masqué pour le Spartan et la course. Il module le budget de charge (prise de masse plus élevé, sèche plus bas).',
-   '<b>Séances judo par semaine</b> : choisit les jours réservés au judo.'
+   X('<b>Plan d’entraînement</b> : judo, course à pied, Spartan ou remise en forme.','<b>Training plan</b>: judo, running, Spartan or fitness.'),
+   X('<b>Sous-programme</b> : précise le plan choisi (catégorie de poids en judo, distance en course, format en Spartan, objectif en remise en forme). Il adapte le volume et les efforts des séances.','<b>Sub-program</b>: specifies the chosen plan (weight category in judo, distance in running, format in Spartan, goal in fitness). It adapts the volume and effort of the sessions.'),
+   X('<b>Mode judo</b> : non compétitif ou compétitif. En compétitif, le judo suit un cycle de 4 semaines et un bloc « Conditionnement » s’ajoute à la semaine ; le budget de charge augmente légèrement.','<b>Judo mode</b>: non-competitive or competitive. In competitive mode, judo follows a 4-week cycle and a “Conditioning” block is added to the week; the load budget increases slightly.'),
+   X('<b>Objectif</b> (maintien, prise de masse, sèche) : visible pour le judo et la remise en forme, masqué pour le Spartan et la course. Il module le budget de charge (prise de masse plus élevé, sèche plus bas).','<b>Goal</b> (maintenance, weight gain, cutting): shown for judo and fitness, hidden for Spartan and running. It adjusts the load budget (weight gain higher, cutting lower).'),
+   X('<b>Séances judo par semaine</b> : choisit les jours réservés au judo.','<b>Judo sessions per week</b>: choose the days reserved for judo.')
   ])}
-  ${H2('Changer de programme ou de sous-programme')}
+  ${H2(X('Changer de programme ou de sous-programme','Changing programme or sub-program'))}
   ${L([
-   '<b>Changement de programme complet</b> (par exemple discipline précise vers course à pied) : la semaine est recalculée automatiquement, sans validation.',
-   '<b>Changement de sous-programme ou de réglage</b> (distance, catégorie, mode judo, objectif) : une fenêtre « Semaine proposée » liste les changements. <b>Appliquer</b> les accepte, <b>Garder</b> ne modifie rien.',
-   'Le recalcul porte sur la semaine en cours et les semaines suivantes. Les semaines passées ne sont pas modifiées.'
+   X('<b>Changement de programme complet</b> (par exemple discipline précise vers course à pied) : la semaine est recalculée automatiquement, sans validation.','<b>Full programme change</b> (for example a specific discipline to running): the week is recalculated automatically, without confirmation.'),
+   X('<b>Changement de sous-programme ou de réglage</b> (distance, catégorie, mode judo, objectif) : une fenêtre « Semaine proposée » liste les changements. <b>Appliquer</b> les accepte, <b>Garder</b> ne modifie rien.','<b>Sub-program or setting change</b> (distance, category, judo mode, goal): a “Proposed week” window lists the changes. <b>Apply</b> accepts them, <b>Keep</b> changes nothing.'),
+   X('Le recalcul porte sur la semaine en cours et les semaines suivantes. Les semaines passées ne sont pas modifiées.','Recalculation covers the current week and the following weeks. Past weeks are not changed.')
   ])}
-  ${H2('Jours réservés au judo')}
+  ${H2(X('Jours réservés au judo','Judo days'))}
   ${L([
-   'Les jours de judo ne reçoivent aucune autre séance, qu’elle soit prévue, ajoutée ou recalculée. Le calendrier affiche uniquement la séance de judo ces jours-là.',
-   'Une séance déjà terminée garde son jour. Une séance non commencée qui tombait sur un jour de judo est déplacée automatiquement vers le jour libre le plus proche.',
-   'Dans le report d’une séance, les jours de judo ne sont pas proposés (sauf pour le judo lui-même).'
+   X('Les jours de judo ne reçoivent aucune autre séance, qu’elle soit prévue, ajoutée ou recalculée. Le calendrier affiche uniquement la séance de judo ces jours-là.','Judo days receive no other session, whether planned, added or recalculated. The calendar only shows the judo session on those days.'),
+   X('Une séance déjà terminée garde son jour. Une séance non commencée qui tombait sur un jour de judo est déplacée automatiquement vers le jour libre le plus proche.','A session already finished keeps its day. A session not yet started that fell on a judo day is automatically moved to the nearest free day.'),
+   X('Dans le report d’une séance, les jours de judo ne sont pas proposés (sauf pour le judo lui-même).','When moving a session, judo days are not offered (except for judo itself).')
   ])}
-  ${H('Organisation de la semaine')}
-  ${H2('Budget de charge')}
+  ${H(X('Organisation de la semaine','Organising the week'))}
+  ${H2(X('Budget de charge','Load budget'))}
   ${L([
-   'L’objectif hebdomadaire est un budget de charge, et non un nombre de séances. Il est calculé à partir de ton poids, de ton objectif et d’une semaine de référence (en judo : une séance de judo par jour réservé, plus force et puissance).',
-   'Chaque exercice produit une charge combinant la dépense énergétique, la charge soulevée, le cardio, la technicité et la fatigue.',
-   'La barre affiche la charge consommée par rapport au budget. Les séances et exercices ajoutés en plus comptent dans la charge consommée : la barre peut dépasser 100 % et passe alors en doré.',
-   'Une série validée compte au prorata. Une séance partiellement réalisée compte pour ce qui est fait ; le reste est réintégré dans la semaine si le budget le permet.'
+   X('L’objectif hebdomadaire est un budget de charge, et non un nombre de séances. Il est calculé à partir de ton poids, de ton objectif et d’une semaine de référence (en judo : une séance de judo par jour réservé, plus force et puissance).','The weekly goal is a load budget, not a number of sessions. It is calculated from your weight, your goal and a reference week (in judo: one judo session per reserved day, plus strength and power).'),
+   X('Chaque exercice produit une charge combinant la dépense énergétique, la charge soulevée, le cardio, la technicité et la fatigue.','Each exercise produces a load combining energy expenditure, load lifted, cardio, technique and fatigue.'),
+   X('La barre affiche la charge consommée par rapport au budget. Les séances et exercices ajoutés en plus comptent dans la charge consommée : la barre peut dépasser 100 % et passe alors en doré.','The bar shows the load consumed against the budget. Extra sessions and exercises count towards the consumed load: the bar can exceed 100% and then turns gold.'),
+   X('Une série validée compte au prorata. Une séance partiellement réalisée compte pour ce qui est fait ; le reste est réintégré dans la semaine si le budget le permet.','A validated set counts pro rata. A partly completed session counts for what was done; the rest goes back into the week if the budget allows.')
   ])}
-  ${H2('Règles de répartition')}
+  ${H2(X('Règles de répartition','Distribution rules'))}
   ${L([
-   'Au plus trois séances lourdes (force, puissance) par semaine, espacées d’au moins deux jours. Jamais trois séances d’affilée.',
-   'Le dimanche reste libre pour la course ou la marche ; les séances lourdes ne le prennent pas.',
-   'Un même exercice n’apparaît pas deux fois dans une séance. Les exercices tournent d’une semaine à l’autre pour casser la monotonie.',
-   'Chaque exercice a un plafond de séries (quatre au maximum en force pour les mouvements lourds). Avant de jouer sur les séries, la charge d’un exercice est ajustée entre ×0,85 et ×1,20.',
-   'Durée : ±50 % autour de la durée de référence (force 60 min, puissance et endurance 45 min). Le judo reste fixé à 90 min.',
-   'Repos entre séries : force 4 min, puissance 2,5 min, autres exercices 3 min.',
-   'Une semaine un peu plus légère est tolérée si l’écart avec l’objectif reste inférieur à 15–20 %.',
-   'Le calcul ne tient compte que de la semaine en cours : il n’y a ni report ni rattrapage d’une semaine sur l’autre. Un objectif non atteint reste incomplet.'
+   X('Au plus trois séances lourdes (force, puissance) par semaine, espacées d’au moins deux jours. Jamais trois séances d’affilée.','At most three heavy sessions (strength, power) per week, at least two days apart. Never three in a row.'),
+   X('Le dimanche reste libre pour la course ou la marche ; les séances lourdes ne le prennent pas.','Sunday stays free for running or walking; heavy sessions do not take it.'),
+   X('Un même exercice n’apparaît pas deux fois dans une séance. Les exercices tournent d’une semaine à l’autre pour casser la monotonie.','The same exercise does not appear twice in a session. Exercises rotate from week to week to break monotony.'),
+   X('Chaque exercice a un plafond de séries (quatre au maximum en force pour les mouvements lourds). Avant de jouer sur les séries, la charge d’un exercice est ajustée entre ×0,85 et ×1,20.','Each exercise has a set ceiling (four at most for heavy strength movements). Before changing sets, an exercise’s load is adjusted between ×0.85 and ×1.20.'),
+   X('Durée : ±50 % autour de la durée de référence (force 60 min, puissance et endurance 45 min). Le judo reste fixé à 90 min.','Duration: ±50% around the reference duration (strength 60 min, power and endurance 45 min). Judo stays fixed at 90 min.'),
+   X('Repos entre séries : force 4 min, puissance 2,5 min, autres exercices 3 min.','Rest between sets: strength 4 min, power 2.5 min, other exercises 3 min.'),
+   X('Une semaine un peu plus légère est tolérée si l’écart avec l’objectif reste inférieur à 15–20 %.','A slightly lighter week is tolerated if the gap to the goal stays below 15–20%.'),
+   X('Le calcul ne tient compte que de la semaine en cours : il n’y a ni report ni rattrapage d’une semaine sur l’autre. Un objectif non atteint reste incomplet.','The calculation only covers the current week: there is no carry-over or catch-up between weeks. An unmet goal stays incomplete.')
   ])}
-  ${H2('Réduction des séances')}
+  ${H2(X('Réduction des séances','Reducing sessions'))}
   ${L([
-   'Quand le budget est insuffisant, une séance restante n’est pas supprimée d’office : on retire d’abord les exercices non commencés (au moins 2 restent), puis on baisse les séries (au moins 2 par exercice).',
-   'Une séance n’est retirée que si le judo a consommé la totalité du budget. Une séance commencée n’est jamais retirée.',
-   'Une séance restante trop petite (moins de 2 exercices ou moins de 15 min) n’est pas créée : ses exercices sont fusionnés dans une autre séance restante.'
+   X('Quand le budget est insuffisant, une séance restante n’est pas supprimée d’office : on retire d’abord les exercices non commencés (au moins 2 restent), puis on baisse les séries (au moins 2 par exercice).','When the budget is insufficient, a remaining session is not removed automatically: first the unstarted exercises are removed (at least 2 remain), then sets are reduced (at least 2 per exercise).'),
+   X('Une séance n’est retirée que si le judo a consommé la totalité du budget. Une séance commencée n’est jamais retirée.','A session is only removed if judo has consumed the whole budget. A started session is never removed.'),
+   X('Une séance restante trop petite (moins de 2 exercices ou moins de 15 min) n’est pas créée : ses exercices sont fusionnés dans une autre séance restante.','A remaining session that is too small (fewer than 2 exercises or under 15 min) is not created: its exercises are merged into another remaining session.')
   ])}
-  ${H2('Séance supprimée ou budget non atteint')}
+  ${H2(X('Séance supprimée ou budget non atteint','Removed session or unmet budget'))}
   ${L([
-   'Une séance de judo n’est pas modifiable : si tu la supprimes, ses exercices ne sont pas repris dans une autre séance de judo.',
-   'La charge non couverte est reportée sur les séances annexes (force, puissance, endurance) en augmentant leurs séries, dans la limite de 10 séries par exercice.',
-   'S’il reste une charge que les séances annexes ne peuvent pas absorber, une séance « Extra » est ajoutée : une course à pied, dont la distance couvre le reliquat à l’allure indiquée (6:00 /km par défaut, 15 km au maximum). La distance et l’allure s’affichent à la place des répétitions.',
-   'Le but est que le budget total de la semaine corresponde au budget initial.'
+   X('Une séance de judo n’est pas modifiable : si tu la supprimes, ses exercices ne sont pas repris dans une autre séance de judo.','A judo session cannot be changed: if you delete it, its exercises are not moved into another judo session.'),
+   X('La charge non couverte est reportée sur les séances annexes (force, puissance, endurance) en augmentant leurs séries, dans la limite de 10 séries par exercice.','Uncovered load is carried over to the side sessions (strength, power, endurance) by adding sets, up to 10 sets per exercise.'),
+   X('S’il reste une charge que les séances annexes ne peuvent pas absorber, une séance « Extra » est ajoutée : une course à pied, dont la distance couvre le reliquat à l’allure indiquée (6:00 /km par défaut, 15 km au maximum). La distance et l’allure s’affichent à la place des répétitions.','If some load remains that the side sessions cannot absorb, an “Extra” session is added: a run whose distance covers the remainder at the indicated pace (6:00 /km by default, 15 km maximum). Distance and pace are shown in place of reps.'),
+   X('Le but est que le budget total de la semaine corresponde au budget initial.','The aim is for the week’s total budget to match the initial budget.')
   ])}
-  ${H2('Cycles')}
+  ${H(X('Cycles','Cycles'))}
   ${L([
-   'En compétition, le judo suit un cycle de 4 semaines : hypertrophie, force, puissance, puis décharge.',
-   'Les courses suivent un cycle de 4 semaines : volume de base, hausse, pic, décharge.'
+   X('En compétition, le judo suit un cycle de 4 semaines : hypertrophie, force, puissance, puis décharge.','In competition, judo follows a 4-week cycle: hypertrophy, strength, power, then deload.'),
+   X('Les courses suivent un cycle de 4 semaines : volume de base, hausse, pic, décharge.','Running follows a 4-week cycle: base volume, increase, peak, deload.')
   ])}
-  ${H2('Programmes, sous-programmes et types de séances')}
-  ${P('Chaque programme propose ses propres types de séances. Le sous-programme en modifie le volume et les objectifs.')}
+  ${H(X('Programmes, sous-programmes et types de séances','Programmes, sub-programs and session types'))}
+  ${P(X('Chaque programme propose ses propres types de séances. Le sous-programme en modifie le volume et les objectifs.','Each programme offers its own session types. The sub-program changes their volume and goals.'))}
   ${L([
-   '<b>Judo</b> : sous-programme = catégorie de poids. Types : force, puissance, judo, et conditionnement en mode compétitif.',
-   '<b>Course à pied</b> : sous-programme = distance (10 km, semi, marathon). Types : easy run, threshold, long run.',
-   '<b>Spartan</b> : sous-programme = format (5K, 10K, 21K, 50K). Types : course, obstacles, préhension, renforcement.',
-   '<b>Fitness</b> : sous-programme = objectif (maintien, prise de masse, sèche). Types : renforcement et activité aérobie.',
-   '<b>Crossfit</b> (hors programme) : séances A, B, C, ajoutées les jours libres.'
+   X('<b>Judo</b> : sous-programme = catégorie de poids. Types : force, puissance, judo, et conditionnement en mode compétitif.','<b>Judo</b>: sub-program = weight category. Types: strength, power, judo, and conditioning in competitive mode.'),
+   X('<b>Course à pied</b> : sous-programme = distance (10 km, semi, marathon). Types : footing facile, seuil, sortie longue.','<b>Running</b>: sub-program = distance (10 km, half, marathon). Types: easy run, threshold, long run.'),
+   X('<b>Spartan</b> : sous-programme = format (5K, 10K, 21K, 50K). Types : course, obstacles, préhension, renforcement.','<b>Spartan</b>: sub-program = format (5K, 10K, 21K, 50K). Types: running, obstacles, grip, strength.'),
+   X('<b>Fitness</b> : sous-programme = objectif (maintien, prise de masse, sèche). Types : renforcement et activité aérobie.','<b>Fitness</b>: sub-program = goal (maintenance, weight gain, cutting). Types: strength and aerobic activity.'),
+   X('<b>Crossfit</b> (hors programme) : séances A, B, C, ajoutées les jours libres.','<b>Crossfit</b> (outside programmes): sessions A, B, C, added on free days.')
   ])}
-  ${H('Historique')}
+  ${H(X('Historique','History'))}
   ${L([
-   'Le total poussé couvre toute la période d’utilisation, quel que soit le programme suivi.',
-   'Chaque série saisie est enregistrée avec son exercice, ses répétitions et sa charge au moment de la saisie. Un changement de programme ne modifie donc pas les totaux passés.',
-   'Les séries saisies avant cette mise à jour sont reprises avec les données de l’exercice telles qu’elles sont aujourd’hui ; les exercices qui n’existent plus ne peuvent pas être reconstitués.'
+   X('Le total poussé couvre toute la période d’utilisation, quel que soit le programme suivi.','Total lifted covers the whole period of use, whatever programme you follow.'),
+   X('Chaque série saisie est enregistrée avec son exercice, ses répétitions et sa charge au moment de la saisie. Un changement de programme ne modifie donc pas les totaux passés.','Each entered set is saved with its exercise, reps and load at the time of entry. Changing programme therefore does not alter past totals.'),
+   X('Les séries saisies avant cette mise à jour sont reprises avec les données de l’exercice telles qu’elles sont aujourd’hui ; les exercices qui n’existent plus ne peuvent pas être reconstitués.','Sets entered before this update are kept with the exercise data as it is today; exercises that no longer exist cannot be rebuilt.')
   ])}
-  ${H('Utilisation de l’interface')}
+  ${H(X('Utilisation de l’interface','Using the interface'))}
   ${L([
-   '<b>Barre du bas</b> : <b>Accueil</b> (maison), <b>Profil</b> (silhouette) et <b>Réglages</b> (engrenage).',
-   '<b>Flèches ‹ ›</b> dans le calendrier : semaine précédente ou suivante. « Cette semaine » revient à aujourd’hui.',
-   '<b>Toucher un jour</b> de la barre : affiche ses séances.',
-   '<b>Toucher en dehors</b> de la notification de validation : elle se ferme. Toucher à l’intérieur ne la ferme pas.'
+   X('<b>Barre du bas</b> : <b>Accueil</b> (maison), <b>Profil</b> (silhouette) et <b>Réglages</b> (engrenage).','<b>Bottom bar</b>: <b>Home</b> (house), <b>Profile</b> (silhouette) and <b>Settings</b> (gear).'),
+   X('<b>Flèches ‹ ›</b> dans le calendrier : semaine précédente ou suivante. « Cette semaine » revient à aujourd’hui.','<b>‹ › arrows</b> in the calendar: previous or next week. “This week” returns to today.'),
+   X('<b>Toucher un jour</b> de la barre : affiche ses séances.','<b>Tap a day</b> in the bar: shows its sessions.'),
+   X('<b>Toucher en dehors</b> de la notification de validation : elle se ferme. Toucher à l’intérieur ne la ferme pas.','<b>Tap outside</b> the validation notice: it closes. Tapping inside does not close it.')
   ])}
-  ${H('Gestion des actions')}
+  ${H(X('Gestion des actions','Managing actions'))}
   ${L([
-   '<b>Glisser vers le haut / vers le bas</b> sur le compteur d’un exercice : ajoute ou retire une série.',
-   '<b>Double-clic sur le compteur</b> : passe au maximum, ou remet à zéro.',
-   '<b>Double-clic sur le nom d’un exercice</b> : ouvre la fiche (conseil selon la séance, trois étapes du mouvement).',
-   '<b>Valider</b> (ou Finish) : termine la séance ; le bouton passe en Volt. Un nouveau clic annule.',
-   '<b>Modifier, Reporter, Supprimer</b> : sur une séance non entamée. Supprimer demande une confirmation. Une séance validée ne peut pas être supprimée.',
-   '<b>+ Ajouter un exercice</b> : ajoute des exercices à une séance prévue.',
-   '<b>Titre d’une séance courue ×N</b> : ouvre le compteur du nombre de fois.',
-   '<b>Glisser vers le bas</b> en haut d’une fenêtre PR ou historique : la ferme.'
+   X('<b>Glisser vers le haut / vers le bas</b> sur le compteur d’un exercice : ajoute ou retire une série.','<b>Swipe up / down</b> on an exercise counter: adds or removes a set.'),
+   X('<b>Double-clic sur le compteur</b> : passe au maximum, ou remet à zéro.','<b>Double-tap the counter</b>: sets it to the maximum, or resets it to zero.'),
+   X('<b>Double-clic sur le nom d’un exercice</b> : ouvre la fiche (conseil selon la séance, trois étapes du mouvement).','<b>Double-tap an exercise name</b>: opens the card (advice depending on the session, three steps of the movement).'),
+   X('<b>Valider</b> : termine la séance ; le bouton passe en Volt avec « Terminé ». Un nouveau clic annule.','<b>Finish</b>: completes the session; the button turns Volt with “Finished”. Tapping again cancels.'),
+   X('<b>Modifier, Reporter, Supprimer</b> : sur une séance non entamée. Supprimer demande une confirmation. Une séance validée ne peut pas être supprimée.','<b>Edit, Move, Delete</b>: on a session not yet started. Delete asks for confirmation. A validated session cannot be deleted.'),
+   X('<b>+ Ajouter un exercice</b> : ajoute des exercices à une séance prévue.','<b>+ Add an exercise</b>: adds exercises to a planned session.'),
+   X('<b>Titre d’une séance courue ×N</b> : ouvre le compteur du nombre de fois.','<b>Session title ×N</b>: opens the counter for the number of times.'),
+   X('<b>Glisser vers le bas</b> en haut d’une fenêtre PR ou historique : la ferme.','<b>Swipe down</b> at the top of a PR or history window: closes it.')
   ])}
   <div style="height:8px"></div>`;
   document.getElementById('nt').classList.add('show');
@@ -1855,10 +1880,10 @@ function openRunPop(sid,ids,mode){
   runPend={sid,ids,mode};
   const IN='width:64px;font:inherit;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:4px;text-align:right';
   const list=runExos(sid).filter(e=>ids.includes(e.id));
-  const rows=list.map(e=>`<div class="row"><span>${esc(T(e.name))}<br><span class="muted" style="font-size:12px">${e.km} km · ${esc(e.pace)}</span></span><span style="display:flex;gap:6px;align-items:center;flex-shrink:0"><input type="number" inputmode="decimal" step="0.1" min="0" value="${e.km}" data-rkm="${esc(e.id)}" style="${IN}"><span class="muted" style="font-size:12px">km</span><input type="text" inputmode="numeric" value="${midPace(e.pace)}" data-rpace="${esc(e.id)}" style="${IN}"><span class="muted" style="font-size:12px">/km</span></span></div>`).join('');
+  const rows=list.map(e=>`<div class="row"><span>${esc(T(e.name))}</span><span style="display:flex;gap:6px;align-items:center;flex-shrink:0"><input type="number" inputmode="decimal" step="0.1" min="0" value="${e.km}" data-rkm="${esc(e.id)}" style="${IN}"><span class="muted" style="font-size:12px">km</span><input type="text" inputmode="numeric" value="${midPace(e.pace)}" data-rpace="${esc(e.id)}" style="${IN}"><span class="muted" style="font-size:12px">${T('mn/km')}</span></span></div>`).join('');
   const title=mode==='ex'&&list[0]?T(list[0].name):T(sx.name);
   document.getElementById('modal').innerHTML=`<h2 style="margin:0 0 6px">${esc(title)}</h2>
-    <div class="muted" style="font-size:13px;margin-bottom:6px">Indique la distance et l’allure réellement effectuées.</div>${rows}
+    <div class="muted" style="font-size:13px;margin-bottom:6px">${T('Indique la distance et l’allure réelle.')}</div>${rows}
     <div style="display:flex;gap:8px;margin-top:14px"><button class="hb" data-close="1" style="flex:1">${T('Annuler')}</button><button class="hb" data-runsave="1" style="flex:1;background:var(--voltBg);color:var(--accTxt);border-color:transparent">${T('Valider')}</button></div>`;
   document.getElementById('ov').classList.add('show');
 }
