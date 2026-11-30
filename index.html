@@ -92,7 +92,7 @@ h1,h2,h3,.lbl,.sumh b,.hbox h2,.stickyh h2{font-family:Gilroy,Montserrat,sans-se
 .exo .n{flex:1;font-size:16px;font-weight:600}
 .exo .m{font-size:13px;color:var(--mut);white-space:nowrap}
 .exo .p{font-size:13px;font-weight:600;min-width:34px;text-align:right;touch-action:none;padding:6px 4px;user-select:none}
-.exo.full{background:rgba(165,248,75,.15);border-color:var(--accInk)}
+.exo.full{background:rgba(165,248,75,.15);border-color:var(--volt)}
 .exo.armed{outline:2px solid var(--acc)}
 .sdone{width:100%;margin-top:4px;padding:12px;border:none;border-radius:12px;background:none;color:var(--sdoneC);font-weight:600}
 .sdone:active{color:var(--volt)}
@@ -537,7 +537,7 @@ function render(){
   const totP=ALL.filter(isPlan).reduce((a,s)=>a+planned(s),0);
   const extraP=totP-TPL().reduce((a,s)=>a+planned(s),0);
   const totD=ALL.reduce((a,s)=>a+doneSets(s,w),0)+sessions(w).filter(s=>s.log).reduce((a,s)=>a+bonusOf(s),0);
-  const consumed=ALL.reduce((a,s)=>a+s.exos.reduce((b,e)=>b+exoLoad(s,e,Math.min(w.sets[e.id]||0,e.sets),s.exos.reduce((c,x)=>c+x.sets,0)),0),0);
+  const consumed=ALL.reduce((a,s)=>a+s.exos.reduce((b,e)=>b+exoLoad(s,e,Math.min(w.sets[e.id]||0,e.sets),s.exos.reduce((c,x)=>c+x.sets,0),(w.runs||{})[e.id]),0),0);
   const pct=budgetOf()?Math.round(consumed/budgetOf()*100):0;
   const remS=ALL.filter(s=>!w.done[s.id]);
   const remSets=totP-totD;
@@ -593,7 +593,7 @@ function tap(id){
 function adjustSeries(id,delta){
   const f=findExo(id); if(!f) return;
   const w=W(), c=Math.min(w.sets[id]||0,f.e.sets);
-  w.sets[id]=Math.max(0,Math.min(f.e.sets,c+delta));
+  if(setExoSets(id,Math.max(0,Math.min(f.e.sets,c+delta)))) return;
   save(); render();
 }
 const DESC={
@@ -687,7 +687,7 @@ function tapSeries(id){
     lastTap[k]=0;
     const f=findExo(id); if(!f) return;
     const w=W(), c=w.sets[id]||0;
-    w.sets[id]=c>=f.e.sets?0:f.e.sets;
+    if(setExoSets(id,c>=f.e.sets?0:f.e.sets)) return;
     save(); render();
     toast(w.sets[id]?'Max des séries':'Séries remises à 0');
   } else lastTap[k]=now;
@@ -917,8 +917,6 @@ function openSettings(){
     <div class="row" style="align-items:center"><span>${T('Mode sombre')}</span><button class="switch" role="switch" aria-label="Mode sombre" aria-checked="${currentTheme()==='dark'}" id="sw"></button></div>
     <div class="row" style="align-items:center"><span>${T('Langue')}</span><button class="mini" id="langBtn">${data.lang==='en'?'EN':'FR'}</button></div>
     <div class="row" style="align-items:center"><span>${TX('Aide')}</span><button class="mini" id="helpBtn" style="width:30px;padding:4px 0;text-align:center">?</button></div>
-
-    <div class="row" style="align-items:center"><span>${T('Compte')}</span>${sbUser?`<button class="mini" data-prof="out">${T('Se déconnecter')}</button>`:`<button class="mini" data-prof="in">${T('Se connecter')}</button>`}</div>
     <button class="txtclose hclose" data-close="1">${T('Fermer')}</button>`;
   document.getElementById('ov').classList.add('show');
   document.getElementById('sw').onclick=()=>{setTheme(currentTheme()==='dark'?'light':'dark');openSettings()};
@@ -964,7 +962,7 @@ function coefOf(s){
 function sessDur(s){ if(s.dur) return s.dur; const km=s.exos.reduce((a,e)=>a+(e.km||0),0); if(km) return km*6; if(isJudoS(s)||/judo/i.test(s.name)) return 90;
   const c=catOf(s); if(c==='force'||c==='puissance'){ const D=DUR_DEF[c]; const est=s.exos.reduce((a,e)=>a+e.sets*setMinOf(c),0); return Math.min(1.5*D,Math.max(0.5*D,est)); }
   return c==='force'?60:45; }
-function exoLoad(s,e,n,tot){
+function exoLoad(s,e,n,tot,act){
   const wt=(data.profile&&data.profile.w)||70;
   const judo=isJudoS(s)||/judo/i.test(s.name);
   const cat=judo?'judo':(catOf(s)||'');
@@ -980,7 +978,9 @@ function exoLoad(s,e,n,tot){
   const cardio=minutes*(e.km?0.7:cc);
   const tech=(judo?1:cat==='puissance'?0.6:cat==='force'?0.3:0.4)*f;
   const fat=(judo?0.9:cat==='puissance'?0.9:cat==='force'?0.8:0.5)*f;
-  return 0.25*kcal/400+0.20*lift/1500+0.20*cardio/60+0.20*tech+0.15*fat;
+  // course réelle : charge proportionnelle au temps réel (km réels x allure réelle) par rapport au prévu (km x 6 min)
+  const rk=(e.km&&act&&act.km&&act.pace)?(act.km*act.pace/60)/(e.km*6):1;
+  return (0.25*kcal/400+0.20*lift/1500+0.20*cardio/60+0.20*tech+0.15*fat)*rk;
 }
 function loadOf(s){ const T0=s.exos.reduce((a,e)=>a+e.sets,0); return s.exos.reduce((a,e)=>a+exoLoad(s,e,e.sets,T0),0); }
 // Charge brute de la version de base d'une séance (kilos PR inclus), sans facteurs
@@ -1607,7 +1607,7 @@ function expendOf(sid){
   if(sx.log && sx.units) return Math.round(sx.units*2);
   const tot=sx.exos.reduce((a,e)=>a+e.sets,0); const done=sx.exos.reduce((a,e)=>a+Math.min(w.sets[e.id]||0,e.sets),0);
   if(!tot||!done) return 0;
-  if(sx.exos.some(e=>e.km)) return Math.round(sx.exos.reduce((a,e)=>a+(e.km||0)*Math.min(w.sets[e.id]||0,e.sets)/Math.max(1,e.sets),0)*wt);
+  if(sx.exos.some(e=>e.km)) return Math.round(sx.exos.reduce((a,e)=>a+((w.runs&&w.runs[e.id]&&w.runs[e.id].km)||e.km||0)*Math.min(w.sets[e.id]||0,e.sets)/Math.max(1,e.sets),0)*wt);
   const met=n.includes('judo')?9:n.includes('puissance')?6:n.includes('force')?5:6;
   return Math.round(met*wt*(sessDur(sx)/60)*(done/tot));
 }
@@ -1825,14 +1825,64 @@ main.addEventListener('click',e=>{
   const tm=e.target.closest('[data-times]'); if(tm){openTimes(tm.dataset.times);return}
   const s=e.target.closest('.sdone');
   if(s){
-    const w=W(); const on=!w.done[s.dataset.s]; w.done[s.dataset.s]=on;
-    if(on){ w.doneDay=w.doneDay||{}; const sx=sessions(w).find(x=>x.id===s.dataset.s); if(sx) w.doneDay[sx.id]=sx.day; } else if(w.doneDay){ delete w.doneDay[s.dataset.s]; }
-    if(on) journalSession(w,s.dataset.s);
-    save(); runRecalc(true);
-    if(on) setTimeout(()=>showNutriNotif(s.dataset.s),900);
-    toast(w.done[s.dataset.s]?'Séance validée':'Séance remise en cours');
+    const sid=s.dataset.s, w=W();
+    if(!w.done[sid]){
+      const pend=runExos(sid).filter(x=>!(w.runs&&w.runs[x.id])).map(x=>x.id);
+      if(pend.length){ openRunPop(sid,pend,'sess'); return; }
+      setDone(sid,true);
+    } else {
+      const sx=sessions(w).find(x=>x.id===sid);
+      if(sx) sx.exos.forEach(x=>{ if(w.runs) delete w.runs[x.id]; if(x.km>0) w.sets[x.id]=0; });
+      setDone(sid,false);
+    }
   }
 });
+function setDone(sid,on){
+  const w=W(); w.done[sid]=on;
+  if(on){ w.doneDay=w.doneDay||{}; const sx=sessions(w).find(x=>x.id===sid); if(sx) w.doneDay[sx.id]=sx.day; } else if(w.doneDay){ delete w.doneDay[sid]; }
+  if(on) journalSession(w,sid);
+  save(); runRecalc(true);
+  if(on) setTimeout(()=>showNutriNotif(sid),900);
+  toast(w.done[sid]?'Séance validée':'Séance remise en cours');
+}
+// Séances avec course (km + allure chiffrée) : distance et allure réelles demandées à la validation
+function runExos(sid){ const sx=sessions(W()).find(x=>x.id===sid); if(!sx) return []; return sx.exos.filter(e=>e.km>0&&/\d:\d\d/.test(e.pace||'')); }
+function parsePace(v){ v=String(v||'').trim().replace(',','.'); let s=0; const m=v.match(/^(\d{1,2})[:h'](\d{1,2})$/); if(m) s=+m[1]*60+ +m[2]; else if(/^\d+(\.\d+)?$/.test(v)) s=parseFloat(v)*60; return (s>=120&&s<=900)?s:0; }
+function midPace(str){ const m=[...String(str).matchAll(/(\d+):(\d{2})/g)].map(x=>+x[1]*60+ +x[2]); if(!m.length) return '6:00'; const s=m.length>1?(m[0]+m[1])/2:m[0]; return Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0'); }
+let runPend=null;
+function openRunPop(sid,ids,mode){
+  const sx=sessions(W()).find(x=>x.id===sid); if(!sx) return;
+  runPend={sid,ids,mode};
+  const IN='width:64px;font:inherit;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:4px;text-align:right';
+  const list=runExos(sid).filter(e=>ids.includes(e.id));
+  const rows=list.map(e=>`<div class="row"><span>${esc(T(e.name))}<br><span class="muted" style="font-size:12px">${e.km} km · ${esc(e.pace)}</span></span><span style="display:flex;gap:6px;align-items:center;flex-shrink:0"><input type="number" inputmode="decimal" step="0.1" min="0" value="${e.km}" data-rkm="${esc(e.id)}" style="${IN}"><span class="muted" style="font-size:12px">km</span><input type="text" inputmode="numeric" value="${midPace(e.pace)}" data-rpace="${esc(e.id)}" style="${IN}"><span class="muted" style="font-size:12px">/km</span></span></div>`).join('');
+  const title=mode==='ex'&&list[0]?T(list[0].name):T(sx.name);
+  document.getElementById('modal').innerHTML=`<h2 style="margin:0 0 6px">${esc(title)}</h2>
+    <div class="muted" style="font-size:13px;margin-bottom:6px">Indique la distance et l’allure réellement effectuées.</div>${rows}
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="hb" data-close="1" style="flex:1">${T('Annuler')}</button><button class="hb" data-runsave="1" style="flex:1;background:var(--voltBg);color:var(--accTxt);border-color:transparent">${T('Valider')}</button></div>`;
+  document.getElementById('ov').classList.add('show');
+}
+function saveRunsPop(){
+  if(!runPend) return; const {sid,ids,mode}=runPend;
+  const w=W(); w.runs=w.runs||{}; const list=runExos(sid).filter(e=>ids.includes(e.id)); const vals={};
+  for(const e of list){
+    const km=parseFloat(String(document.querySelector(`[data-rkm="${e.id}"]`)?.value||'').replace(',','.'));
+    const ps=parsePace(document.querySelector(`[data-rpace="${e.id}"]`)?.value);
+    if(!(km>0)||!ps){ toast('Distance et allure requises'); return; }
+    vals[e.id]={km,pace:ps,sets:e.sets};
+  }
+  for(const id in vals){ w.runs[id]={km:vals[id].km,pace:vals[id].pace}; w.sets[id]=vals[id].sets; }
+  runPend=null; closeOv();
+  if(mode==='sess') setDone(sid,true); else { save(); render(); toast('Exercice validé'); }
+}
+// Changer les séries d'un exercice : une course ne se valide qu'avec km et allure saisis ; la dévalidation remet ses valeurs à 0
+function setExoSets(id,v){
+  const f=findExo(id); if(!f) return false; const w=W(); w.runs=w.runs||{};
+  const isRun=f.e.km>0&&/\d:\d\d/.test(f.e.pace||'');
+  if(isRun&&v>=f.e.sets&&!w.runs[id]){ openRunPop(f.s.id,[id],'ex'); return true; }
+  if(v<f.e.sets&&w.runs[id]) delete w.runs[id];
+  w.sets[id]=v; return false;
+}
 document.getElementById('days').addEventListener('click',e=>{
   const b=e.target.closest('.day'); if(!b) return;
   selDay=+b.dataset.day; render();
@@ -1850,6 +1900,7 @@ document.getElementById('modal').addEventListener('click',e=>{
   if(e.target.closest('[data-theme-toggle]')){setTheme(currentTheme()==='dark'?'light':'dark');openSettings();return}
   if(e.target.closest('[data-prs]')){openPRs();return}
   if(e.target.closest('[data-prsave]')){savePRs();return}
+  if(e.target.closest('[data-runsave]')){saveRunsPop();return}
   if(e.target.closest('[data-back-settings]')){openSettings();return}
   const sc=e.target.closest('[data-sec]'); if(sc){ const r=document.querySelector('[data-sec-row="'+sc.dataset.sec+'"]'); if(r) r.style.display=r.style.display==='flex'?'none':'flex'; return; }
   const lg=e.target.closest('[data-lang]'); if(lg){setLang(lg.dataset.lang);return}
