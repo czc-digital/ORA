@@ -232,6 +232,7 @@ textarea{width:100%;min-height:80px;background:var(--bg);color:var(--txt);border
 /* ===== PROGRAMME : exemple à remplacer par tes séances réelles ===== */
 // Séances de discipline : n'apparaissent que pour le programme concerné
 const DISC={c:{orient:'judo',fr:'Discipline : Judo',en:'Judo practice'}};
+const ONLY={b:['judo','spartan','rf']}; // Puissance : pas nécessaire en programme course
 const TEMPLATE = [
   {id:'a', name:'Force', day:1, exos:[
     {id:'a1', name:'Back squat', sets:4, reps:5, kg:80},
@@ -246,7 +247,8 @@ const TEMPLATE = [
     {id:'b6', name:'Front squat', sets:3, reps:4, kg:70},
     {id:'b3', name:'Power snatch', sets:4, reps:2, kg:40},
     {id:'b2', name:'Hang clean', sets:4, reps:3, kg:55},
-    {id:'b5', name:'Sauts pliométriques', sets:3, reps:5, kg:0}
+    {id:'b5', name:'Sauts pliométriques', sets:3, reps:5, kg:0},
+    {id:'bj1', name:'Drop jump', sets:3, reps:5, kg:0}
   ]},
   {id:'c', name:'Pratique judo', day:5, exos:[
     {id:'c1', name:'Uchi-komi', sets:5, reps:10, kg:0},
@@ -261,6 +263,9 @@ const COURSE={
 };
 const SS=(id,name,day,km,pace)=>({id,name,day,exos:[{id:id+'_0',name,sets:1,reps:1,kg:0,km,pace}]});
 const ST=(id,name,day,list)=>({id,name,day,exos:list.map((e,i)=>({id:id+'_'+i,name:e[0],sets:e[1],reps:e[2],kg:e[3]}))});
+Object.keys(COURSE).forEach(k=>COURSE[k].push({...ST('pl_'+k,'Pliométrie et vitesse',0,[['Saut à la corde',3,30,0],['Drop jump',3,5,0],['Squat jump',3,6,0],['Course en côte',4,6,0]]),kind:'puissance'})); // pliométrie et vitesse : programme course
+// Séance Force du programme course en prise de masse : volume de force et isométrie (ISSN : volume et apport protéique)
+const FC={...ST('fc','Force',2,[['Leg press',4,8,120],['Fentes bulgares',3,8,20],['Nordic curl',3,5,0],['Hip thrust',4,8,60],['Tractions lestées',3,6,10],['Chaise isométrique',4,30,0]]),kind:'force'};
 const SPARTAN={
   sprint:[SS('p1','Easy run',1,5,'5:30-6:00 /km'),ST('p2','Renforcement force',2,[['Tractions lestées',3,6,10],['Fentes marchées',3,12,10],['Gainage',3,1,0]]),SS('p3','Endurance : obstacles',3,0,'30 min · grip, grimpe, portage'),SS('p4','Long run',5,8,'6:00-6:30 /km'),SS('p6','Easy run',6,3,'5:30-6:00 /km'),ST('p5','Renforcement force : préhension',4,[['Dead hang',3,30,0],['Pinch plate',3,30,5],['Montée de corde',3,3,0]])],
   super:[SS('p1','Easy run',1,7,'5:30-6:00 /km'),ST('p2','Renforcement force',2,[['Tractions lestées',3,6,10],['Fentes marchées',3,12,10],['Gainage',3,1,0]]),SS('p3','Endurance : obstacles',3,0,'40 min · grip, grimpe, portage'),SS('p4','Long run',5,12,'6:00-6:30 /km'),SS('p6','Easy run',6,5,'5:30-6:00 /km'),ST('p5','Renforcement force : préhension',4,[['Dead hang',3,30,0],['Pinch plate',3,30,5],['Montée de corde',3,3,0]])],
@@ -274,6 +279,9 @@ const RF={
   prise:[ST('f1','Renfo',1,[['Back squat',4,6,70],['Bench press',4,6,50],['Rowing barre',4,6,50]]),SS('f2','Aérobie',2,0,'30 min · modérée'),ST('f3','Renfo',3,[['Soulevé de terre',4,5,90],['Développé militaire',4,6,25],['Tractions lestées',3,6,10]]),SS('f4','Aérobie',6,0,'30 min · modérée')],
   seche:[ST('f1','Renfo',1,[['Back squat',3,10,50],['Bench press',3,10,35],['Rowing barre',3,12,35]]),SS('f2','Aérobie',2,0,'45 min · soutenue'),ST('f3','Renfo',3,[['Soulevé de terre roumain',3,12,40],['Développé militaire',3,12,15],['Gainage',3,1,0]]),SS('f4','Aérobie',4,0,'45 min · modérée'),SS('f5','Aérobie',6,0,'45 min · modérée')]
 };
+// Pliométrie et vitesse (toutes séances spartan et renforcement) ; explosivité en charge (spartan, renforcement maintien et prise, pas en sèche)
+Object.keys(SPARTAN).forEach(k=>{ SPARTAN[k].push({...ST('pl_'+k,'Pliométrie et vitesse',0,[['Saut à la corde',3,30,0],['Drop jump',3,5,0],['Squat jump',3,6,0],['Course en côte',4,6,0]]),kind:'puissance'}); SPARTAN[k].push({...ST('ex_'+k,'Explosivité en charge',4,[['Power clean',4,3,60],['Push press',3,5,40],['Thrusters',3,6,40]]),kind:'puissance'}); });
+Object.keys(RF).forEach(k=>{ RF[k].push({...ST('pl_'+k,'Pliométrie et vitesse',0,[['Saut à la corde',3,30,0],['Drop jump',3,5,0],['Squat jump',3,6,0],['Course en côte',4,6,0]]),kind:'puissance'}); if(k!=='seche') RF[k].push({...ST('ex_'+k,'Explosivité en charge',4,[['Power clean',4,3,60],['Push press',3,5,40],['Thrusters',3,6,40]]),kind:'puissance'}); });
 const vx=(sid,v,list)=>list.map((e,i)=>({id:sid+'v'+v+'_'+i,name:e[0],sets:e[1],reps:e[2],kg:e[3]||0,km:e[4],pace:e[5]}));
 const VARS={
   r1:[null,vx('r1',1,[['Easy run',1,1,0,7,'5:45-6:15 /km'],['Strides (accélérations)',6,20,0]]),vx('r1',2,[['Easy run',1,1,0,7,'5:45-6:15 /km'],['Montées de genoux',3,30,0]])],
@@ -319,7 +327,7 @@ function judoPlan(){
   const cond=P.jm==='comp'?[condSess(days)]:[];
   return [TEMPLATE[0],TEMPLATE[1],...jud,...cond];
 }
-function TPL(){ const p=data.profile||{}; if(p.orient==='judo'||!p.orient) return judoPlan(); if(p.orient==='course') return COURSE[p.course||'10k']; if(p.orient==='spartan') return SPARTAN[p.spartan||'sprint']; if(p.orient==='rf') return RF[p.sub||'maintien']; return TEMPLATE; }
+function TPL(){ const p=data.profile||{}; if(p.orient==='judo'||!p.orient) return judoPlan(); if(p.orient==='course') return p.goal==='prise'?[...COURSE[p.course||'10k'],FC]:COURSE[p.course||'10k']; if(p.orient==='spartan') return SPARTAN[p.spartan||'sprint']; if(p.orient==='rf') return RF[p.sub||'maintien']; return TEMPLATE; }
 const BANK={
   a:[TEMPLATE[0].exos,
     [{id:'a6',name:'Front squat',sets:4,reps:5,kg:70},{id:'a7',name:'Tractions lestées',sets:4,reps:6,kg:0},{id:'a18',name:'Montée de corde',sets:3,reps:3,kg:0},{id:'a8',name:'Développé militaire',sets:4,reps:6,kg:40},{id:'a9',name:'Soulevé de terre roumain',sets:3,reps:8,kg:70},{id:'a10',name:'Nordic curl',sets:3,reps:5,kg:0}],
@@ -333,6 +341,13 @@ const BANK={
 };
 for(let i=1;i<7;i++) BANK['c_'+i]=BANK.c;
 const LIBRARY=[
+  {id:'n40',name:'Saut à la corde',sets:3,reps:30,kg:0},
+  {id:'n41',name:'Drop jump',sets:3,reps:5,kg:0},
+  {id:'n42',name:'Squat jump',sets:3,reps:6,kg:0},
+  {id:'n43',name:'Sauts continus',sets:3,reps:10,kg:0},
+  {id:'n44',name:'Leg press',sets:4,reps:8,kg:120},
+  {id:'n45',name:'Rameur',sets:4,reps:1,kg:0},
+  {id:'n46',name:'Skierg',sets:4,reps:1,kg:0},
   {id:'n30',name:'Sledge pull',sets:4,reps:8,kg:50},
   {id:'n31',name:'Plate core rotation',sets:3,reps:10,kg:10},
   {id:'n1',name:'Pompes',sets:3,reps:12,kg:0},
@@ -542,7 +557,7 @@ function render(){
   const totP=ALL.filter(isPlan).reduce((a,s)=>a+planned(s),0);
   const extraP=totP-TPL().reduce((a,s)=>a+planned(s),0);
   const totD=ALL.reduce((a,s)=>a+doneSets(s,w),0)+sessions(w).filter(s=>s.log).reduce((a,s)=>a+bonusOf(s),0);
-  const consumed=ALL.reduce((a,s)=>a+s.exos.reduce((b,e)=>b+exoLoad(s,e,Math.min(w.sets[e.id]||0,e.sets),s.exos.reduce((c,x)=>c+x.sets,0),(w.runs||{})[e.id]),0),0);
+  const consumed=ALL.reduce((a,s)=>a+s.exos.reduce((b,e)=>b+exoLoad(s,e,Math.min(w.sets[e.id]||0,e.sets),s.exos.reduce((c,x)=>c+x.sets,0),(w.runs||{})[e.id]),0),0)+bonusLoadOf(w);
   const pct=budgetOf()?Math.round(consumed/budgetOf()*100):0;
   const remS=ALL.filter(s=>!w.done[s.id]);
   const remSets=totP-totD;
@@ -568,17 +583,18 @@ function render(){
     ${hiddenHtml}${sessions(w).filter(s=>s.day===selDay&&(!jDays().includes(selDay)||isJudoS(s))).map(s=>{
       const isDone=!!w.done[s.id], d=doneSets(s,w), p=planned(s), can=!isDone;
       return `<section class="sess">
-        <div class="sh" ${s.extra?`data-times="${s.id}"`:''}><h3 class="htag" style="display:inline-block;margin-left:6px;color:${colorOf(s)};padding:2px 10px;border-radius:999px">${esc(T(s.name))}${s.times>1?' ×'+s.times:''}</h3><span class="hbtns">${!isDone&&!s.log?`<button class="hb" data-move="${s.id}">${T('Reporter')}</button>`:''}${can?`<button class="hb" data-mod="${s.id}">${T('Modifier')}</button>`:''}${s.extra?`<button class="hb" data-rm="${s.id}">${T('Retirer')}</button>`:''}</span></div>
+        <div class="sh" ${s.extra?`data-times="${s.id}"`:''}><h3 class="htag" style="display:inline-block;margin-left:6px;color:${colorOf(s)};padding:2px 10px;border-radius:999px">${esc(T(s.name))}${s.times>1?' ×'+s.times:''}</h3><span class="hbtns">${!isDone&&!s.log?`<button class="hb" data-move="${s.id}">${T('Reporter')}</button>`:''}${can?`<button class="hb" data-mod="${s.id}">${T('Modifier')}</button>`:''}</span></div>
         ${s.exos.map(e=>{
           const c=Math.min(w.sets[e.id]||0,e.sets), full=c>=e.sets;
           return `<button class="exo ${full?'full':''}" data-e="${e.id}">
             <span class="n">${esc(T(e.name))}</span>
-            <span class="m">${e.km?e.km+' km · '+e.pace:e.min?e.min+' min':e.pace?e.pace:e.reps+' rep'}${e.kg?' · '+e.kg+' kg':''}</span>
+            <span class="m">${e.km?e.km+' km · '+e.pace:e.min?e.min+' min':e.pace?e.pace:(/saut à la corde|isométrique/i.test(e.name)?e.reps+' s':e.reps+' rep')}${e.kg?' · '+e.kg+' kg':''}</span>
             <span class="p" data-sw="${e.id}">${c}/${e.sets}</span></button>`;
         }).join('')}
+${!s.log&&exOkOf(s.id)?`<button class="hb" data-addex="${s.id}" aria-label="${T('Ajouter un exercice')}" title="${T('Ajouter un exercice')}" style="display:inline-block;margin:8px 0;background:var(--voltBg);color:var(--accTxt);border-color:var(--acc);min-width:44px">+</button>`:''}
 <button class="sdone ${isDone?'on':''}" data-s="${s.id}">${isDone?'✓ '+T('Terminé'):T('Valider')}</button>
-      </section>${can&&!s.log?`<div class="addwrap" style="margin:16px 0 14px;display:flex;justify-content:center"><button class="addmenu" data-addmenu="${s.id}">${T('Ajouter')}</button></div>`:''}`;
-    }).join('') || (jDays().includes(selDay)?'':`<div class="empty">Pas de séance ce jour.<br><button class="addbtn" data-add="1">${T('Ajouter une séance')}</button></div>`)}
+      </section>${!s.log?`<div class="addwrap" style="margin:16px 0 14px;display:flex;justify-content:center"><button class="addbtn" data-add="1">${T('Ajouter une séance')}</button></div>`:''}`;
+    }).join('') || (jDays().includes(selDay)?`<div class="empty">${T('Jour de judo')}<br><button class="addbtn" data-add="1">${T('Ajouter une séance')}</button></div>`:`<div class="empty">Pas de séance ce jour.<br><button class="addbtn" data-add="1">${T('Ajouter une séance')}</button></div>`)}
   `;
 }
 
@@ -770,6 +786,7 @@ function openInfo(id){
   document.getElementById('ov').classList.add('show');
 }
 const EXTRA={course:{name:'Course à pied',exos:[{name:'Course',sets:1,reps:1,kg:0}]},judo:{name:'Entraînement judo',exos:[{name:'Séance de judo',sets:1,reps:1,kg:0}]}};
+if(BANK.b) BANK.b.forEach(v=>v.push({id:'bj1',name:'Drop jump',sets:3,reps:5,kg:0})); // drop jump : pliométrie, toutes variantes Puissance judo
 const CROSSFIT={name:'Séance crossfit',exos:[{name:'Burpees',sets:3,reps:10,kg:0},{name:'Thrusters',sets:3,reps:10,kg:40},{name:'Box jumps',sets:3,reps:10,kg:0}]};
 function srcOf(k){if(EXTRA[k])return EXTRA[k];if(k==='crossfit')return CROSSFIT;const t=TEMPLATE.find(s=>s.id===k);return{name:t.name,exos:t.exos}}
 function openProfile(){
@@ -783,7 +800,7 @@ function openProfile(){
 }
 function openAddChoice(sid){
   document.getElementById('modal').innerHTML=`<button class="opt" data-choose="session">${T('Ajouter une séance')}</button>
-    <button class="opt" data-choose="ex:${sid}">${T('Ajouter un exercice')}</button>
+    ${exOkOf(sid)?`<button class="opt" data-choose="ex:${sid}">${T('Ajouter un exercice')}</button>`:''}
     <button class="txtclose" data-close="1">${T('Annuler')}</button>`;
   document.getElementById('ov').classList.add('show');
 }
@@ -796,7 +813,7 @@ function renderMenu(){
   const ts=sm.mode==='modify'?sessions(W()).find(x=>x.id===sm.target):null;
   const canDel=!!ts&&!W().done[ts.id]&&!ts.extra&&!ts.log&&!ts.exos.some(e=>(W().sets[e.id]||0)>0);
   const po=(data.profile||{}).orient||'judo';
-  const tplOpts=TEMPLATE.filter(s=>!DISC[s.id]||DISC[s.id].orient===po).map(s=>`<button class="opt" data-opt="${s.id}">${esc(DISC[s.id]?LG(DISC[s.id].fr,DISC[s.id].en):T(s.name))}</button>`).join('');
+  const tplOpts=TEMPLATE.filter(s=>(!DISC[s.id]||DISC[s.id].orient===po)&&(!ONLY[s.id]||ONLY[s.id].includes(po))).map(s=>`<button class="opt" data-opt="${s.id}">${esc(DISC[s.id]?LG(DISC[s.id].fr,DISC[s.id].en):T(s.name))}</button>`).join('');
   document.getElementById('modal').innerHTML=`    <button class="opt" data-opt="course">${T('Course à pied')}</button>
     <button class="opt" data-opt="crossfit">${T('Séance crossfit')}</button>
     ${tplOpts}
@@ -817,7 +834,7 @@ function showAddDetail(k){
 }
 const GRP={cardio:'Cardio',jambes:'Jambes',tronc:'Core',full:'Core',bras:'Bras','poussée':'Haut du corps',tirage:'Haut du corps'};
 const GRP_OV={'Développé militaire':'Épaules','Push press':'Épaules','Biceps curl':'Bras','Pinch plate':'Bras','Suspension (dead hang)':'Bras','Sledge pull':'Haut du corps','Uchi-komi':'Judo technique','Randori':'Judo technique'};
-const OBJ={'Back squat':'force','Front squat':'force','Soulevé de terre':'force','Soulevé trap bar':'force','Soulevé de terre roumain':'élongation','Nordic curl':'élongation','Kickback poulie':'force','Fentes bulgares':'force','Power clean':'explosivité','Hang clean':'explosivité','Power snatch':'explosivité','Snatch':'explosivité','Push press':'explosivité','Sauts pliométriques':'explosivité','Box jumps':'explosivité','Bench press':'force','Incline bench press':'force','Développé militaire':'force','Pompes lestées':'force','Rowing barre':'force','Tractions lestées':'force','Lat pull-down':'force','Thrusters':'force','Burpees':'endurance','Fractionné course':'endurance','Fractionné vélo':'endurance','Gainage':'endurance','Gainage latéral':'endurance','Russian twist':'endurance','Pinch plate':'endurance','Biceps curl':'hypertrophie','Renforcement force : préhension':'force','Élévation mollets':'force','Step-up':'force','Fentes marchées':'endurance','Montées de genoux':'endurance','Pas chassés':'endurance','Course en côte':'puissance','Sledge pull':'force','Plate core rotation':'puissance','Easy run':'endurance','Threshold':'endurance','Long run':'endurance','Pompes':'endurance','Dips':'force','Développé incliné haltères':'force','Face pull':'endurance','Tirage horizontal':'force','Hip thrust':'force','Goblet squat':'force','Good morning':'force','Soulevé de terre unilatéral':'force','Pont fessier':'endurance','Dead bug':'endurance','Bird dog':'endurance','Mountain climbers':'endurance','Relevé de jambes suspendu':'force','Suspension (dead hang)':'endurance','Farmer carry':'endurance','Sandbag carry':'endurance','Bear crawl':'endurance','Montée de corde':'force','Strides (accélérations)':'puissance','Kettlebell swing':'puissance','Medicine ball slam':'puissance','Sled push':'puissance','Uchi-komi':'endurance','Randori':'endurance'};
+const OBJ={'Saut à la corde':'puissance','Drop jump':'puissance','Squat jump':'puissance','Sauts continus':'puissance','Leg press':'force','Rameur':'endurance','Skierg':'endurance','Back squat':'force','Front squat':'force','Soulevé de terre':'force','Soulevé trap bar':'force','Soulevé de terre roumain':'élongation','Nordic curl':'élongation','Kickback poulie':'force','Fentes bulgares':'force','Power clean':'explosivité','Hang clean':'explosivité','Power snatch':'explosivité','Snatch':'explosivité','Push press':'explosivité','Sauts pliométriques':'explosivité','Box jumps':'explosivité','Bench press':'force','Incline bench press':'force','Développé militaire':'force','Pompes lestées':'force','Rowing barre':'force','Tractions lestées':'force','Lat pull-down':'force','Thrusters':'force','Burpees':'endurance','Fractionné course':'endurance','Fractionné vélo':'endurance','Gainage':'endurance','Gainage latéral':'endurance','Russian twist':'endurance','Pinch plate':'endurance','Biceps curl':'hypertrophie','Renforcement force : préhension':'force','Élévation mollets':'force','Step-up':'force','Fentes marchées':'endurance','Montées de genoux':'endurance','Pas chassés':'endurance','Course en côte':'puissance','Sledge pull':'force','Plate core rotation':'puissance','Easy run':'endurance','Threshold':'endurance','Long run':'endurance','Pompes':'endurance','Dips':'force','Développé incliné haltères':'force','Face pull':'endurance','Tirage horizontal':'force','Hip thrust':'force','Goblet squat':'force','Good morning':'force','Soulevé de terre unilatéral':'force','Pont fessier':'endurance','Dead bug':'endurance','Bird dog':'endurance','Mountain climbers':'endurance','Relevé de jambes suspendu':'force','Suspension (dead hang)':'endurance','Farmer carry':'endurance','Sandbag carry':'endurance','Bear crawl':'endurance','Montée de corde':'force','Strides (accélérations)':'puissance','Kettlebell swing':'puissance','Medicine ball slam':'puissance','Sled push':'puissance','Uchi-komi':'endurance','Randori':'endurance'};
 function grpOf(n){ if(GRP_OV[n]) return GRP_OV[n]; const m=META[n]; return (m&&GRP[m[0]])||'Autres'; }
 function objOf(n){ return OBJ[n]?` <span class="ob">(${T(OBJ[n])})</span>`:''; }
 function groupRows(items,fn){
@@ -838,7 +855,7 @@ function showPerso(){
     <button class="back" data-back="1">Retour</button>`;
 }
 function addPerso(){
-  const rows=[...document.querySelectorAll('#modal input[data-cat]')].map(i=>({name:i.dataset.cat,sets:Math.max(0,parseInt(i.value,10)||0),reps:+i.dataset.reps,kg:+i.dataset.kg})).filter(r=>r.sets>0);
+  const rows=[...document.querySelectorAll('#modal input[data-cat]')].map(i=>({name:i.dataset.cat,sets:Math.max(0,parseInt(i.value,10)||0),reps:+i.dataset.reps,kg:+i.dataset.kg,cat:catOfEx(i.dataset.cat)})).filter(r=>r.sets>0);
   if(!rows.length){toast('Indique au moins une série');return}
   const w=W(); w.extra=w.extra||[];
   if(sm.mode==='modify'){
@@ -846,7 +863,7 @@ function addPerso(){
     if(old){uncredit(w,old); w.extra=w.extra.filter(x=>x.id!==sm.target); delete w.done[sm.target];}
   }
   const id='x'+Date.now().toString(36);
-  const s={id,name:'Séance personnalisée',day:sm.day,extra:true,log:true,replaces:null,times:1,base:rows.map(r=>({name:r.name,sets:r.sets,reps:r.reps,kg:r.kg})),exos:[],credits:{}};
+  const s={id,name:'Séance personnalisée',day:sm.day,extra:true,log:true,replaces:null,times:1,base:rows.map(r=>({name:r.name,sets:r.sets,reps:r.reps,kg:r.kg,cat:r.cat})),exos:[],credits:{}};
   w.extra.push(s); w.done[id]=true;
   rebuild(w,s);
   save(); closeOv(); render(); toast('Séance personnalisée enregistrée');
@@ -875,7 +892,7 @@ function uncredit(w,s){
 function rebuild(w,s){
   uncredit(w,s);
   s.base=s.base||s.exos.map(e=>({name:e.name,sets:e.sets,reps:e.reps,kg:e.kg}));
-  s.exos=s.base.map((e,i)=>({id:s.id+'_'+i,name:e.name,sets:e.sets*(s.times||1),reps:e.reps,kg:e.kg}));
+  s.exos=s.base.map((e,i)=>({id:s.id+'_'+i,name:e.name,sets:e.sets*(s.times||1),reps:e.reps,kg:e.kg,cat:e.cat}));
   if(!s.log) return;
   s.credits={};
   const plan=sessions(w).filter(p=>!p.log);
@@ -890,6 +907,7 @@ function rebuild(w,s){
     }));
   });
 }
+function catOfEx(n){const o=OBJ[n]; if(o==='force'||o==='hypertrophie') return 'force'; if(o==='explosivité'||o==='puissance') return 'puissance'; if(o==='endurance'||o==='élongation') return 'endurance'; return 'force';}  // exercice absent du catalogue : force par défaut
 function isAddon(id){const a=W().addons||{};return Object.values(a).some(l=>l.some(x=>x.id===id))}
 function removeAddon(id){const w=W();for(const k in (w.addons||{})) w.addons[k]=w.addons[k].filter(x=>x.id!==id);save();closeOv();render();toast('Exercice retiré')}
 const EX_ABR=[['Soulevé de terre unilatéral','Soulevé terre unilat.'],['Sauts pliométriques','Sauts pliom.'],['Soulevé de terre roumain','Soulevé terre roum.'],['Développé incliné haltères','Dév. incliné halt.'],['Relevé de jambes suspendu','Relevé jambes susp.'],['Strides (accélérations)','Strides (accél.)'],['Suspension (dead hang)','Suspension (dead h.)'],['Circuit judo sans contact','Circuit judo s/ contact'],['Séance personnalisée','Séance perso.'],['Single-leg Romanian deadlift','Single-leg RDL'],['Incline dumbbell press','Incl. DB press'],['Plyometric jumps','Plyo jumps']];
@@ -931,16 +949,16 @@ function openSettings(){
   document.getElementById('helpBtn').onclick=()=>openHelp();
 
 }
-const UN={'Sauts pliométriques':'rp','Box jumps':'cm','Nordic curl':'rp','Pas chassés':'rp','Burpees':'rp','Dead bug':'rp','Relevé de jambes suspendu':'rp','Montée de corde':'s'};
+const UN={'Sauts pliométriques':'rp','Box jumps':'cm','Nordic curl':'rp','Pas chassés':'rp','Burpees':'rp','Dead bug':'s','Relevé de jambes suspendu':'rp','Montée de corde':'rp','Squat jump':'rp','Sauts continus':'rp','Step-up':'rp','Dips':'rp','Saut à la corde':'s','Skierg':'s'};
 const SEC={};
 function unitOf(n){
   if(UN[n]) return UN[n];
-  if(/Easy run|Threshold|Long run/.test(n)) return 'mk';
-  if(/Gainage|Dead hang|Strides|Montées de genoux|Course en côte|Mountain climbers|Bear crawl/.test(n)) return 's';
+  if(/Easy run|Threshold|Long run|Strides/.test(n)) return 'mk';
+  if(/Gainage|Dead hang|Montées de genoux|Course en côte|Mountain climbers|Bear crawl/.test(n)) return 's';
   return 'kg';
 }
-function phOf(n){ const u=unitOf(n); return u==='rp'?'reps':u==='s'?'secs':u; }
-function outOf(n){ const u=unitOf(n); return u==='rp'?'RP':u==='s'?'S':u; }
+function phOf(n){ const u=unitOf(n); return u==='rp'?'reps':u==='s'?'secs':u==='mk'?'mn/km':u; }
+function outOf(n){ const u=unitOf(n); return u==='rp'?'RP':u==='s'?'S':u==='mk'?'mn/km':u; }
 function openPRs(){
   document.getElementById('modal').innerHTML=`<div class="stickyh"><h2>Charges de référence (PR)</h2>
     <div class="muted" style="margin-bottom:6px;font-size:80%">Saisis ton PR : les charges prévues sont recalculées en % selon les répétitions. Vide = charge de départ.</div></div>
@@ -972,9 +990,9 @@ function sessDur(s){ if(s.dur) return s.dur; const km=s.exos.reduce((a,e)=>a+(e.
 function exoLoad(s,e,n,tot,act){
   const wt=(data.profile&&data.profile.w)||70;
   const judo=isJudoS(s)||/judo/i.test(s.name);
-  const cat=judo?'judo':(catOf(s)||'');
+  const cat=judo?'judo':(e.cat||catOf(s)||'');
   const f=tot>0?n/tot:0;
-  const minutes=e.km?e.km*6*(e.sets>0?n/e.sets:0):sessDur(s)*f;
+  const minutes=e.km?e.km*6*(e.sets>0?n/e.sets:0):(s.log&&!isJudoS(s)?n*setMinOf(cat==='puissance'||cat==='endurance'?cat:'force'):sessDur(s)*f); // séance personnalisée : durée proportionnelle aux séries
   const met=judo?9:cat==='puissance'?6:cat==='force'?5:7;
   const kcal=met*wt*minutes/60;
   // judo : charge estimée en % du poids de corps (randori 60 %, uchi-komi 30 %)
@@ -1046,7 +1064,7 @@ function placeAll(items,fixed,startD){
     for(let a=0;a<all.length;a++) for(let b=a+1;b<all.length;b++){ const df=Math.abs(all[a].d-all[b].d); mg=Math.min(mg,df); if(df===0) sc+=1000; else if(df===1) sc+=100; }
     for(let d=0; d<=4; d++) if(days.has(d)&&days.has(d+1)&&days.has(d+2)) sc+=200;
     all.forEach(x=>{ if(x.d===6 && !x.end && x.end!==undefined && !fixed.includes(6)) sc+=40; });
-    ch.forEach((d,i)=>{ if(items[i].end && d===6) sc-=20; });
+    ch.forEach((d,i)=>{ if(items[i].end && d===6) sc-=20; if(items[i].pref===d) sc-=25; });
     sc-=10*Math.min(mg===9?3:mg,3);
     sc+=0.1*ch.reduce((a,b)=>a+b,0);
     return sc;
@@ -1076,6 +1094,7 @@ function dedupeEx(list){
 const VOL_CAPS=[
   {re:/uchi/i, max:6, reps:60},
   {re:/randori/i, max:3, reps:15},
+  {re:/saut à la corde|isométrique/i, max:6, reps:180}, // exercice chronométré : répétitions en secondes, 180 s maximum // exercice chronométré : 180 s maximum (ex. 3×30 s), les répétitions sont des secondes
   {re:/sauts|bound|hurdle|pliom/i, max:6, reps:25},
   {re:/clean|snatch/i, max:5, reps:15},
   {re:/back squat|front squat|soulevé de terre(?! roumain)|bench press|développé militaire|trap bar/i, max:4, reps:20},
@@ -1085,32 +1104,42 @@ const volCap=e=>VOL_CAPS.find(c=>c.re.test(e.name))||{max:4,reps:40};
 const capEx=e=>{const vc=volCap(e); const m=Math.max(1,Math.min(vc.max,Math.floor(vc.reps/(e.reps||1)))); return e.sets>m?{...e,sets:m}:e;};
 const setMinOf=c=>c==='force'?4:c==='puissance'?2.5:3;
 const estMin=(exs,c)=>exs.reduce((a,e)=>a+(e.km?e.km*6:e.sets*setMinOf(c)),0);
+// Plafond hebdomadaire de séances, judo compris (judo 3, ou 4 en compétition ; course 5 ; spartan 5 ; renforcement 4)
+const WEEK_CAP=()=>{const p=data.profile||{}; if(p.orient==='judo'||!p.orient) return p.jm==='comp'?4:3; if(p.orient==='course') return 5; if(p.orient==='spartan') return 5; if(p.orient==='rf') return 4; return 99;};
+// Rang de priorité : 0 = retiré en premier (sorties faciles, marche), 1 = secondaire (pliométrie, agilité, préhension), 2 = cœur de programme
+const RANK=s=>/easy run|marche/i.test(s.name)?0:/pliom|agilit|pr[ée]hension/i.test(s.name)?1:2;
 function recalcWeek(w){
   if(relWeek(w)<0) return;
   const startD=relWeek(w)>0?0:todayIdx;
   const cmpOld=(w.extra||[]).find(x=>x.id==='cmp'); const cmpStarted=!!cmpOld&&(!!w.done.cmp||cmpOld.exos.some(e=>(w.sets[e.id]||0)>0));
   w.extra=(w.extra||[]).filter(x=>(x.id!=='cmp'||cmpStarted)&&(!String(x.id).startsWith('spl_')||w.done[x.id]||x.exos.some(e=>(w.sets[e.id]||0)>0))); let cmpNew=null;
+  const prevDay=new Map(sessions(w).filter(s=>!s.log).map(s=>[s.id,s.day]));
+  const addIds=new Set(Object.values(w.addons||{}).flat().map(x=>x.id));
   w.trim={}; w.merged={}; const pin=w.pinned||{}; const kd={}; sessions(w).filter(s=>w.done[s.id]).forEach(s=>{kd[s.id]=s.day}); w.moved={...kd}; w.dropped={};
   const all=sessions(w).filter(s=>!s.log);
   const isTpl=s=>TPL().some(t=>t.id===s.id);
+  const dn=(s,e)=>Math.min(w.sets[e.id]||0,e.sets);
+  const tot0=s=>s.exos.reduce((a,e)=>a+e.sets,0);
+  const actL=s=>s.exos.reduce((a,e)=>a+exoLoad(s,e,dn(s,e),tot0(s),(w.runs||{})[e.id]),0);
+  const dfrac=s=>{ if(isJudoS(s)) return 1; const L=loadOf(s); return L>0?Math.min(1,actL(s)/L):0; };
   const credit={force:0,puissance:0,endurance:0};
-  sessions(w).filter(s=>w.done[s.id]).forEach(s=>{const c=coefOf(s); for(const k in c) credit[k]+=c[k];});
+  sessions(w).filter(s=>w.done[s.id]).forEach(s=>{const c=coefOf(s), f=dfrac(s); for(const k in c) credit[k]+=c[k]*f;});
   const prio={force:0,puissance:1,endurance:2};
   const plannedCnt={force:0,puissance:0,endurance:0};
   all.filter(s=>isTpl(s)&&!isJudoS(s)).forEach(s=>{const c=catOf(s); if(c) plannedCnt[c]++;});
   const need={force:plannedCnt.force-credit.force, puissance:plannedCnt.puissance-credit.puissance, endurance:plannedCnt.endurance-credit.endurance};
-  const dn=(s,e)=>Math.min(w.sets[e.id]||0,e.sets);
-  const tot0=s=>s.exos.reduce((a,e)=>a+e.sets,0);
   const partLoad=s=>s.exos.reduce((a,e)=>a+exoLoad(s,e,dn(s,e),tot0(s)),0);
   const remLoad=(s,ex)=>ex.reduce((a,e)=>a+exoLoad({...s,exos:ex},e,Math.max(0,e.sets-dn(s,e)),tot0(s)),0);
-  let budRem=budgetOf()-all.filter(s=>isJudoS(s)||w.done[s.id]).reduce((a,s)=>a+loadOf(s),0)-all.filter(s=>!isJudoS(s)&&!w.done[s.id]&&isTpl(s)&&!s.log).reduce((a,s)=>a+partLoad(s),0);
+  let budRem=budgetOf()-bonusLoadOf(w)-all.filter(s=>isJudoS(s)||w.done[s.id]).reduce((a,s)=>a+(isJudoS(s)?loadOf(s):actL(s)),0)-all.filter(s=>!isJudoS(s)&&!w.done[s.id]&&isTpl(s)&&!s.log).reduce((a,s)=>a+partLoad(s),0);
   const okB=new Set();
-  const pendingT=all.filter(s=>isTpl(s)&&!isJudoS(s)&&!w.done[s.id]).sort((x,y)=>(prio[catOf(x)]-prio[catOf(y)])||(x.day-y.day));
+  const due=s=>{ const L=(data.last||{})[s.id]; return L!==undefined&&(wkOf(w)-L)>=2; }; // rotation : pas réalisée depuis 2 semaines
+  const pendingT=all.filter(s=>isTpl(s)&&!isJudoS(s)&&!w.done[s.id]).sort((x,y)=>((due(y)?1:0)-(due(x)?1:0))||(prio[catOf(x)]-prio[catOf(y)])||(x.day-y.day));
   pendingT.forEach(s=>{
     const started=s.exos.some(e=>dn(s,e)>0);
-    let exos=s.exos.map(e=>({...e}));
+    let exos=s.exos.filter(e=>!addIds.has(e.id)).map(e=>({...e}));
+    const trimOf=()=>Object.fromEntries([...exos,...s.exos.filter(e=>addIds.has(e.id))].map(e=>[e.id,e.sets]));
     const cost=()=>remLoad(s,exos);
-    if(budRem>=cost()-1e-6){ budRem-=cost(); okB.add(s.id); w.trim[s.id]=Object.fromEntries(exos.map(e=>[e.id,e.sets])); return; }
+    if(budRem>=cost()-1e-6){ budRem-=cost(); okB.add(s.id); w.trim[s.id]=trimOf(); return; }
     while(cost()>budRem+1e-6){
       const rm=exos.map((e,i)=>dn(s,e)===0?i:-1).filter(i=>i>=0).pop();
       if(exos.length>MIN_EXOS && rm!==undefined){ exos.splice(rm,1); continue; }
@@ -1121,7 +1150,7 @@ function recalcWeek(w){
     }
     if((cost()<=budRem+1e-6)||started||budRem>0){
       budRem-=cost(); okB.add(s.id);
-      w.trim[s.id]=Object.fromEntries(exos.map(e=>[e.id,e.sets]));
+      w.trim[s.id]=trimOf();
     }
   });
   {
@@ -1132,13 +1161,20 @@ function recalcWeek(w){
       const exos=tr?stub.exos.filter(e=>tr[e.id]!==undefined).map(e=>({...e,sets:tr[e.id]})):stub.exos;
       const hasKm=exos.some(e=>e.km);
       const tot=exos.reduce((a,e)=>a+e.sets,0);
-      if(started||hasKm||tot>=MIN_SESSION_SETS) return;
-      const target=kept.find(t=>t.id!==stub.id&&okB.has(t.id)&&!t.exos.some(e=>e.km));
+      if(started||hasKm||((w.merged||{})[stub.id]||[]).length) return;
+      const ownMin=isJudoS(stub)?90:estMin(exos,catOf(stub));
+      if(tot>=MIN_SESSION_SETS && ownMin>=60) return; // séance d'au moins 1 h : pas de fusion
+      const fits=t=>{ const tr=(w.trim||{})[t.id]; const tEx=tr?t.exos.filter(e=>tr[e.id]!==undefined).map(e=>({...e,sets:tr[e.id]})):t.exos; const all=tEx.concat((w.merged||{})[t.id]||[]); return estMin(all,catOf(t))+ownMin<=90; }; // séance fusionnée : 90 min maximum
+      const target=kept.find(t=>t.id!==stub.id&&okB.has(t.id)&&!t.exos.some(e=>e.km)&&fits(t));
       if(!target) return;
       w.merged[target.id]=(w.merged[target.id]||[]).concat(exos);
       okB.delete(stub.id);
     });
   }
+  // plafond hebdomadaire : on retire les séances de plus faible priorité (puis les plus tardives de la semaine)
+  { const cap=WEEK_CAP(); let n=all.filter(s=>w.done[s.id]||!isTpl(s)||isJudoS(s)||okB.has(s.id)).length;
+    const drop=pendingT.filter(s=>okB.has(s.id)&&!s.exos.some(e=>dn(s,e)>0)).sort((a,b)=>((due(a)?1:0)-(due(b)?1:0))||(RANK(a)-RANK(b))||(b.day-a.day));
+    for(const s of drop){ if(n<=cap) break; okB.delete(s.id); n--; } }
   const keep=pendingT.filter(s=>{
     if(!okB.has(s.id)){ w.dropped[s.id]=true; return false; }
     return true;
@@ -1153,7 +1189,7 @@ function recalcWeek(w){
     fillT.forEach(sx=>{
       const tr=w.trim[sx.id]; const cur=sx.exos.filter(e=>tr[e.id]!==undefined).map(e=>({...e,sets:tr[e.id]}));
       const base=costOf(sx,cur);
-      cur.forEach(e=>{
+      cur.filter(e=>!addIds.has(e.id)).forEach(e=>{
         const cap=pass===0?Math.min(6,(sx.exos.find(x=>x.id===e.id).sets)+2):10;
         const vc=volCap(e); if(tr[e.id]>=Math.min(cap,vc.max) || (tr[e.id]+1)*(e.reps||1)>vc.reps) return;
         if(!sx.exos.some(x=>x.km) && estMin(cur.map(x=>x.id===e.id?{...x,sets:x.sets+1}:x),catOf(sx))>maxDur(sx)) return;
@@ -1164,6 +1200,7 @@ function recalcWeek(w){
     if(!best) break;
     w.trim[best.sx.id][best.id]++; gapL-=best.inc;
   }
+  // 1) reliquat réparti par série dans les séances non effectuées (ci-dessus) ; 2) à défaut, course planifiée
   if(!cmpStarted && gapL>0.15*budgetOf()){
     // Séance complémentaire = course à allure fixe : on règle la distance (pas de 0,5 km) sur le reliquat de charge
     const exo=k=>({id:'cmp_0',name:'Course',sets:1,reps:1,kg:0,km:k,pace:CMP_PACE});
@@ -1175,6 +1212,7 @@ function recalcWeek(w){
       w.extra.push(cmpNew); gapL-=cc(km);
     }
   }
+  w.gap=gapL; // reliquat restant après répartition et course : seul ce qui reste déclenche la fenêtre de manque à gagner
   const pinnedIds=new Set(keep.filter(s=>pin[s.id]!==undefined && !jDays().includes(pin[s.id])).map(s=>s.id));
   keep.forEach(s=>{ if(pinnedIds.has(s.id)) w.moved[s.id]=pin[s.id]; });
   const unpinned=keep.filter(s=>!pinnedIds.has(s.id)), splIds=[];
@@ -1201,7 +1239,7 @@ function recalcWeek(w){
     w.trim[s.id]=Object.fromEntries(cur.filter(e=>keepIds.has(e.id)).map(e=>[e.id,e.sets]));
   });
   // placement global : aucun jour consécutif si possible, dimanche libre pour les sorties
-  const items=[...unpinned.map(x=>({id:x.id,end:catOf(x)==='endurance'})), ...splIds.map(id=>({id,end:false})), ...(cmpNew?[{id:'cmp',end:true}]:[])];
+  const items=[...unpinned.map(x=>({id:x.id,end:catOf(x)==='endurance',pref:prevDay.get(x.id)})), ...splIds.map(id=>({id,end:false})), ...(cmpNew?[{id:'cmp',end:true}]:[])];
   const itemIds=new Set(items.map(x=>x.id));
   const fixed=[...jDays(), ...sessions(w).filter(x=>!itemIds.has(x.id) && (w.done[x.id] || !isTpl(x))).map(x=>x.day)];
   let list=items.slice(), sol=null;
@@ -1322,6 +1360,9 @@ function addCourse(){
     <button class="close" data-close="1">Fermer</button>`;
   document.getElementById('ov').classList.add('show');
 }
+// charge des exercices d'une séance personnalisée qui ne figurent dans aucune séance planifiée (ils ne sont pas déjà crédités)
+function bonusLoadOf(w){ const planNames=new Set(sessions(w).filter(s=>!s.log).flatMap(s=>s.exos.map(e=>e.name)));
+  return sessions(w).filter(s=>s.log).reduce((a,s)=>a+s.exos.filter(e=>!planNames.has(e.name)).reduce((b,e)=>b+exoLoad(s,e,Math.min(w.sets[e.id]||0,e.sets),s.exos.reduce((c,x)=>c+x.sets,0),(w.runs||{})[e.id]),0),0); }
 function bonusOf(s){const tot=(s.exos||[]).reduce((a,e)=>a+e.sets,0); const cr=Object.values(s.credits||{}).reduce((a,n)=>a+n,0); return Math.max(0,tot-cr)}
 function openMove(id){
   const s=sessions(W()).find(x=>x.id===id); if(!s) return;
@@ -1349,7 +1390,7 @@ function journalSession(w,id){
     data.journal.push({date:when,week:w.key||'',session:sess.name,exo:e.name,sets:n,reps:n*(e.reps||1),kg:Math.round(n*(e.reps||1)*(e.kg||0))});
   });
 }
-const META={'Back squat':['jambes','force'],'Front squat':['jambes','force'],'Soulevé de terre':['jambes','force'],'Soulevé trap bar':['jambes','force'],'Soulevé de terre roumain':['jambes','élongation'],'Fentes bulgares':['jambes','force'],'Nordic curl':['jambes','élongation'],'Power clean':['full','puissance'],'Hang clean':['full','puissance'],'Power snatch':['full','puissance'],'Snatch':['full','puissance'],'Push press':['poussée','puissance'],'Sauts pliométriques':['jambes','puissance'],'Box jumps':['jambes','puissance'],'Bench press':['poussée','force'],'Incline bench press':['poussée','force'],'Développé militaire':['poussée','force'],'Pompes lestées':['poussée','endurance'],'Rowing barre':['tirage','force'],'Tractions lestées':['tirage','force'],'Russian twist':['tronc','endurance'],'Gainage':['tronc','endurance'],'Gainage latéral':['tronc','endurance'],'Fractionné course':['cardio','endurance'],'Fractionné vélo':['cardio','endurance'],'Burpees':['full','endurance'],'Thrusters':['full','force'],'Lat pull-down':['tirage','force'],'Pinch plate':['tronc','endurance'],'Kickback poulie':['jambes','force'],'Biceps curl':['bras','force'],'Easy run':['cardio','endurance'],'Threshold':['cardio','endurance'],'Long run':['cardio','endurance'],'Élévation mollets':['jambes','force'],'Step-up':['jambes','force'],'Fentes marchées':['jambes','endurance'],'Montées de genoux':['tronc','endurance'],'Pas chassés':['jambes','endurance'],'Course en côte':['cardio','puissance'],'Sledge pull':['full','force'],'Plate core rotation':['tronc','puissance'],'Pompes':['poussée','endurance'],'Dips':['poussée','force'],'Développé incliné haltères':['poussée','force'],'Face pull':['tirage','endurance'],'Tirage horizontal':['tirage','force'],'Hip thrust':['jambes','force'],'Goblet squat':['jambes','force'],'Good morning':['jambes','force'],'Soulevé de terre unilatéral':['jambes','force'],'Pont fessier':['jambes','endurance'],'Dead bug':['tronc','endurance'],'Bird dog':['tronc','endurance'],'Mountain climbers':['tronc','endurance'],'Relevé de jambes suspendu':['tronc','force'],'Suspension (dead hang)':['tronc','endurance'],'Farmer carry':['full','endurance'],'Sandbag carry':['full','endurance'],'Bear crawl':['full','endurance'],'Montée de corde':['full','force'],'Strides (accélérations)':['cardio','puissance'],'Kettlebell swing':['full','puissance'],'Medicine ball slam':['full','puissance'],'Sled push':['jambes','puissance'],'Uchi-komi':['full','endurance'],'Randori':['full','endurance']};
+const META={'Saut à la corde':['cardio','puissance'],'Drop jump':['jambes','puissance'],'Squat jump':['jambes','puissance'],'Sauts continus':['jambes','puissance'],'Leg press':['jambes','force'],'Rameur':['cardio','endurance'],'Skierg':['cardio','endurance'],'Back squat':['jambes','force'],'Front squat':['jambes','force'],'Soulevé de terre':['jambes','force'],'Soulevé trap bar':['jambes','force'],'Soulevé de terre roumain':['jambes','élongation'],'Fentes bulgares':['jambes','force'],'Nordic curl':['jambes','élongation'],'Power clean':['full','puissance'],'Hang clean':['full','puissance'],'Power snatch':['full','puissance'],'Snatch':['full','puissance'],'Push press':['poussée','puissance'],'Sauts pliométriques':['jambes','puissance'],'Box jumps':['jambes','puissance'],'Bench press':['poussée','force'],'Incline bench press':['poussée','force'],'Développé militaire':['poussée','force'],'Pompes lestées':['poussée','endurance'],'Rowing barre':['tirage','force'],'Tractions lestées':['tirage','force'],'Russian twist':['tronc','endurance'],'Gainage':['tronc','endurance'],'Gainage latéral':['tronc','endurance'],'Fractionné course':['cardio','endurance'],'Fractionné vélo':['cardio','endurance'],'Burpees':['full','endurance'],'Thrusters':['full','force'],'Lat pull-down':['tirage','force'],'Pinch plate':['tronc','endurance'],'Kickback poulie':['jambes','force'],'Biceps curl':['bras','force'],'Easy run':['cardio','endurance'],'Threshold':['cardio','endurance'],'Long run':['cardio','endurance'],'Élévation mollets':['jambes','force'],'Step-up':['jambes','force'],'Fentes marchées':['jambes','endurance'],'Montées de genoux':['tronc','endurance'],'Pas chassés':['jambes','endurance'],'Course en côte':['cardio','puissance'],'Sledge pull':['full','force'],'Plate core rotation':['tronc','puissance'],'Pompes':['poussée','endurance'],'Dips':['poussée','force'],'Développé incliné haltères':['poussée','force'],'Face pull':['tirage','endurance'],'Tirage horizontal':['tirage','force'],'Hip thrust':['jambes','force'],'Goblet squat':['jambes','force'],'Good morning':['jambes','force'],'Soulevé de terre unilatéral':['jambes','force'],'Pont fessier':['jambes','endurance'],'Dead bug':['tronc','endurance'],'Bird dog':['tronc','endurance'],'Mountain climbers':['tronc','endurance'],'Relevé de jambes suspendu':['tronc','force'],'Suspension (dead hang)':['tronc','endurance'],'Farmer carry':['full','endurance'],'Sandbag carry':['full','endurance'],'Bear crawl':['full','endurance'],'Montée de corde':['full','force'],'Strides (accélérations)':['cardio','puissance'],'Kettlebell swing':['full','puissance'],'Medicine ball slam':['full','puissance'],'Sled push':['jambes','puissance'],'Uchi-komi':['full','endurance'],'Randori':['full','endurance']};
 const QCAT={force:'force',puissance:'puissance',endurance:'endurance','élongation':'endurance'};
 function scoreOf(src,cand,cat){
   const a=META[src], b=META[cand]; if(!a||!b) return 0;
@@ -1472,7 +1513,8 @@ function nutri(sid){
   const dayEx=sessions(w).filter(s=>w.done[s.id]&&s.day===dayIdx).reduce((a,s)=>a+expendOf(s.id),0);
   const adj={maintien:0,prise:300,seche:-400}[p.goal]||0;
   const kcal=Math.round((base+dayEx+adj)/10)*10;
-  const prot=Math.round(p.w*1.8);
+  // protéines (ISSN 2017) : 1,4–2,0 g/kg pour un sportif ; 2,3–3,1 g/kg en restriction calorique
+  const prot=Math.round(p.w*({prise:1.8,maintien:1.6,seche:2.3}[p.goal]||1.6));
   const fat=Math.round(kcal*0.27/9);
   const carb=Math.round((kcal-prot*4-fat*9)/4);
   return {kcal,kj:Math.round(kcal*4.184),prot,fat,carb,base,dayEx};
@@ -1639,7 +1681,7 @@ function openLang(){
   document.getElementById('ov').classList.add('show');
 }
 function setLang(l){ data.lang=l; save(); render(); openSettings(); }
-const TR={'Séance crossfit':'Crossfit session','Supprimer la séance':'Delete session','Discipline : Judo':'Judo practice','Semaine du':'Week of','Programme mis à jour':'Program updated','Jour réservé au judo':'Judo day','Sauvegarde distante échouée':'Remote save failed','Export enregistré':'Export saved','Export refusé ou indisponible':'Export refused or unavailable','Séance rétablie':'Session restored','Distance et allure requises':'Distance and pace required','Exercice validé':'Exercise validated','Indique la distance et l’allure réelle.':'Enter the actual distance and pace.','mn/km':'min/km','Ajouter une séance':'Add a session','Moyenne':'Average','Séances par semaine':'Sessions per week','Toutes les séances de la semaine sont validées ✓':'All sessions of the week are done ✓','Programme':'Program','Sous-programme':'Sub-program','Semaine':'Week','Régularité':'Consistency','Jours d’entraînement':'Training days','Séances par jour de la semaine':'Sessions per weekday','Jour le plus entraîné':'Most trained day','Séances par semaine':'Sessions per week','Exercice le plus exécuté':'Most performed exercise','séries':'sets','reps':'reps','Pas encore assez de semaines.':'Not enough weeks yet.','Aucune série validée pour l’instant.':'No validated set yet.','S’entraîner':'Training','Accueil':'Home','Effectuées aujourd’hui':'Completed today','Restantes aujourd’hui':'Remaining today','Séances restantes':'Remaining sessions','Séances restantes cette semaine':'Remaining sessions this week','Toutes les séances du jour sont validées ✓':'All of today’s sessions are done ✓','Voir la semaine':'View the week','Aucune séance prévue aujourd’hui':'No session planned today','Mes infos':'My info','Charge de référence PR':'PR reference load','Préférences de l’app':'App preferences','Complément':'Complement','Serveur indisponible : mode local':'Server unavailable: local mode','Mode local':'Local mode','Renfo':'Strength','Aérobie':'Aerobic','Marche':'Walk','Natation':'Swimming','Profil':'Profile','Voulez-vous vous déconnecter ?':'Do you want to sign out?','Mot de passe':'Password','Compte':'Account','Se connecter':'Sign in','Se déconnecter':'Sign out','Connecté':'Signed in','Code envoyé à':'Code sent to','Code':'Code','Adresse e-mail':'E-mail address','Recevoir le code':'Send code','Valider':'Confirm','Retour':'Back','Déconnecté':'Signed out','Données synchronisées':'Data synced','Synchronisation impossible, sauvegarde locale conservée':'Sync failed, local copy kept','Cette semaine':'This week','Semaine proposée':'Proposed week','Appliquer':'Apply','Garder':'Keep','Semaine inchangée':'Week unchanged','retirée, budget hebdomadaire atteint':'removed, weekly budget reached','Séance de judo':'Judo session','Judo':'Judo','Allure de seuil : effort soutenu, juste sous le seuil lactique, phrases courtes possibles.':'Threshold pace: sustained effort, just below lactate threshold, short sentences possible.','Échauffement de 10 minutes à allure facile':'10-minute warm-up at easy pace','Bloc soutenu à allure de seuil, sans accélérer':'Sustained block at threshold pace, no surging','Retour au calme de 10 minutes':'10-minute cool-down','Montées rapides en côte pour la puissance et la force des jambes. Efforts courts, récupération complète.':'Short fast hill climbs for leg power and strength. Short efforts, full recovery.','Départ en bas de côte, buste légèrement incliné':'Start at the foot of the hill, torso slightly leaned forward','Montée rapide en gardant la cadence et une foulée courte':'Climb fast, keeping cadence and a short stride','Descente lente, retour au bas de la côte pour récupérer':'Walk or jog slowly back down to recover','Sortie longue à allure facile, pour l’endurance et l’économie de course. Durée croissante au fil des semaines.':'Long easy run for endurance and running economy. Duration grows over the weeks.','Départ très progressif, premiers kilomètres lents':'Very gradual start, first kilometres slow','Allure constante, hydratation et alimentation si la sortie dépasse 60 min':'Steady pace; hydrate and fuel if the run exceeds 60 min','Fin de sortie contrôlée, sans accélération':'Controlled finish, no surge','Footing court à allure facile, conversation possible. Il construit la base du volume hebdomadaire et favorise la récupération.':'Short easy run at a comfortable pace, conversation possible. It builds the weekly volume base and aids recovery.','Départ progressif, 5 minutes de marche ou de trot':'Gradual start, 5 minutes of walking or easy jogging','Allure stable, respiration maîtrisée, foulée relâchée':'Steady pace, controlled breathing, relaxed stride','Retour au calme avec étirements légers':'Cool-down with light stretching','Maintien d’une plaque serrée entre les doigts et le pouce, pour la force de préhension et l’endurance des avant-bras.':'Holding a plate pinched between fingers and thumb, for grip strength and forearm endurance.','Plaque saisie à deux mains, pincée à la verticale':'Plate pinched with both hands, held vertically','Maintien du poids, épaules basses':'Hold the weight, shoulders down','Relâchement contrôlé, sans lâcher la plaque':'Controlled release, plate kept pinched','Montée de la corde avec les bras et les jambes, pour les obstacles Spartan et la préhension.':'Rope climb with arms and legs, for Spartan obstacles and grip.','Corde saisie, jambes enroulées ou en appui':'Rope gripped, legs wrapped or pressing','Traction des bras et montée par les jambes':'Pull with the arms and climb with the legs','Descente contrôlée, mains serrées':'Controlled descent, hands tight','Suspension libre à la barre, bras tendus, pour la préhension et la santé des épaules.':'Free hang from the bar, arms straight, for grip strength and shoulder health.','Prise pronation, bras tendus, épaules actives':'Overhand grip, arms straight, shoulders active','Maintien le plus longtemps possible, sans balancement':'Hold as long as possible, no swinging','Relâchement contrôlé':'Controlled release','Pas de séance ce jour.':'No session this day.','+ Ajouter une séance':'+ Add a session','Toutes les séances de la semaine sont validées ✓':'All sessions of the week are validated ✓','Ajouter une séance':'Add a session','Modifier la séance':'Edit session','Retour':'Back','Rétablir la séance prévue':'Restore planned session','Rétablir la séance prévue':'Restore planned session','Durée (min)':'Duration (min)','RPE (1 à 10)':'RPE (1 to 10)','Dénivelé + (m)':'Elevation gain (m)','Distance (km)':'Distance (km)','Séance rapide (côtes, fractionné)':'Fast session (hills, intervals)','Enregistrer la course':'Save run','Course enregistrée':'Run saved','Unités de charge':'Load units','Séries créditées':'Sets credited','Répartition':'Split','Objectif semaine':'Week goal','Dernière séance prévue':'Last planned session','Il ne reste aucune autre séance cette semaine. Tu peux la replanifier à un autre jour.':'No other session left this week. You can reschedule it to another day.','Supprimer cette séance ?':'Delete this session?','La charge de cette séance sera réintégrée aux différentes autres séances restantes.':'Its load will be redistributed to the other remaining sessions.','Choisis le nouveau jour':'Choose the new day','Séance reportée':'Session moved','Séance supprimée':'Session deleted','Séance ajoutée':'Session added','Exercice ajouté':'Exercise added','Exercice retiré':'Exercise removed','Séance retirée':'Session removed','Séance personnalisée enregistrée':'Custom session saved','Séance validée':'Session validated','Séance remise en cours':'Session reopened','Semaine recalculée':'Week recalculated','Charges recalculées':'Loads recalculated','Profil enregistré':'Profile saved','Indique au moins une série':'Enter at least one set','Indique la durée et le RPE':'Enter duration and RPE','Max des séries':'Max sets','Séries remises à 0':'Sets reset to 0','Profil':'Profile','Sexe':'Sex','Homme':'Male','Femme':'Female','Âge':'Age','Taille (cm)':'Height (cm)','Poids (kg)':'Weight (kg)','Sport pratiqué':'Sport','Plan d’entraînement':'Training plan','Catégorie visée (kg)':'Target category (kg)','Maintien':'Maintenance','Prise de masse':'Weight gain','Sèche':'Cutting','Préparation judo':'Judo preparation','Préparation marathon':'Marathon preparation','Format Spartan':'Spartan format','Historique':'History','Total poussé :':'Total lifted:','Aucune série enregistrée pour l’instant.':'No sets recorded yet.','Indique le nombre de séries pour chaque exercice':'Enter the number of sets for each exercise','Indique les séries effectuées pour chaque exercice':'Enter the sets performed for each exercise','Ajouter des exercices':'Add exercises','Ajouter à la séance':'Add to session','Enregistrer la séance':'Save session','Nombre de séances effectuées':'Sessions completed','Séries à effectuer':'Sets to perform','Commentaire':'Comment','Retirer cet exercice':'Remove this exercise','Pas encore de description pour cet exercice.':'No description yet for this exercise.','Départ':'Start','Phase centrale':'Middle phase','Fin du mouvement':'End of movement','Énergie':'Energy','Besoin journalier':'Daily requirement','Protéines':'Protein','Glucides':'Carbohydrates','Lipides':'Fat','Repas conseillé':'Suggested meals','Matin':'Morning','Midi':'Lunch','Soir':'Evening','Collation':'Snack','Touche en dehors pour fermer':'Tap outside to close','Renseigne ton profil (Réglages › Personnel) pour voir tes besoins.':'Fill in your profile (Settings › Personal) to see your needs.','Saisis ton PR : les charges prévues sont recalculées en % selon les répétitions. Vide = charge de départ.':'Enter your PR: planned loads are recalculated as a % of it based on reps. Empty = starting load.','Maintien : option la plus stable pendant un bloc d’entraînement chargé.':'Maintenance: the most stable option during a heavy training block.','Sprint : 5 km, environ 20 obstacles.':'Sprint: 5 km, about 20 obstacles.','Super : 10 km, environ 25 obstacles.':'Super: 10 km, about 25 obstacles.','Beast : 21 km, environ 30 obstacles.':'Beast: 21 km, about 30 obstacles.','Ultra : 50 km, environ 60 obstacles.':'Ultra: 50 km, about 60 obstacles.','Choisis un format Spartan.':'Choose a Spartan format.','Pendant la préparation judo, un déficit doit rester encadré pour ne pas nuire à la force et à la récupération.':'During judo preparation, any deficit must stay supervised so it does not hurt strength and recovery.','Marathon : le volume hebdomadaire se pilote en kilomètres, avec une sortie longue par semaine. Hausse de volume limitée à environ 10 % par semaine.':'Marathon: weekly volume is managed in kilometres, with one long run per week. Volume increase limited to about 10% per week.','Ajouter':'Add','Course à pied':'Running','Entraînement judo':'Judo training','Séance crossfit':'Crossfit session','Séance personnalisée':'Custom session','Spartan Race':'Spartan Race','Judo':'Judo','Fitness':'Fitness','Préparation physique judo':'Judo physical preparation','Mode sombre':'Dark mode','Personnel':'Personal','Réglages':'Settings','Langue':'Language','Fermer':'Close','Annuler':'Cancel','Enregistrer':'Save','Ouvrir':'Open','Français':'Français','Valider':'Finish','Terminé':'Finished','Sledge pull':'Sledge pull','Plate core rotation':'Plate core rotation','Pompes':'Push-ups','Dips':'Dips','Développé incliné haltères':'Incline dumbbell press','Face pull':'Face pull','Tirage horizontal':'Seated row','Hip thrust':'Hip thrust','Goblet squat':'Goblet squat','Good morning':'Good morning','Soulevé de terre unilatéral':'Single-leg Romanian deadlift','Pont fessier':'Glute bridge','Dead bug':'Dead bug','Bird dog':'Bird dog','Mountain climbers':'Mountain climbers','Relevé de jambes suspendu':'Hanging leg raise','Suspension (dead hang)':'Dead hang','Farmer carry':'Farmer carry','Sandbag carry':'Sandbag carry','Bear crawl':'Bear crawl','Montée de corde':'Rope climb','Strides (accélérations)':'Strides','Kettlebell swing':'Kettlebell swing','Medicine ball slam':'Medicine ball slam','Sled push':'Sled push','Uchi-komi':'Uchi-komi','Randori':'Randori','Judo technique':'Judo technique','Élévation mollets':'Calf raises','Step-up':'Step-up','Fentes marchées':'Walking lunges','Montées de genoux':'High knees','Pas chassés':'Shuffles','Course en côte':'Hill sprints','Easy run':'Easy run','Threshold':'Threshold','Long run':'Long run','Préparation course (général)':'General running preparation','Distance visée':'Target distance','Semi-marathon':'Half marathon','Marathon':'Marathon'};
+const TR={'Jour de judo':'Judo day','Chaise isométrique':'Wall sit','Explosivité en charge':'Strength-power session','Saut à la corde':'Jump rope','Drop jump':'Drop jump','Squat jump':'Squat jump','Sauts continus':'Continuous jumps','Leg press':'Leg press','Rameur':'Rower','Skierg':'Skierg','Pliométrie et vitesse':'Plyometrics and speed','Séance non planifiable':'Session cannot be scheduled','La séance non effectuée ne peut être planifiée dans la semaine selon les règles actuelles.':'The session not completed cannot be scheduled this week under the current rules.','Accepter le manque à gagner sur l’objectif hebdomadaire ?':'Accept the shortfall on the weekly goal?','Accepter':'Accept','Annuler la validation':'Cancel validation','Séance crossfit':'Crossfit session','Supprimer la séance':'Delete session','Discipline : Judo':'Judo practice','Semaine du':'Week of','Programme mis à jour':'Program updated','Jour réservé au judo':'Judo day','Sauvegarde distante échouée':'Remote save failed','Export enregistré':'Export saved','Export refusé ou indisponible':'Export refused or unavailable','Séance rétablie':'Session restored','Distance et allure requises':'Distance and pace required','Exercice validé':'Exercise validated','Indique la distance et l’allure réelle.':'Enter the actual distance and pace.','mn/km':'min/km','Ajouter une séance':'Add a session','Moyenne':'Average','Séances par semaine':'Sessions per week','Toutes les séances de la semaine sont validées ✓':'All sessions of the week are done ✓','Programme':'Program','Sous-programme':'Sub-program','Semaine':'Week','Régularité':'Consistency','Jours d’entraînement':'Training days','Séances par jour de la semaine':'Sessions per weekday','Jour le plus entraîné':'Most trained day','Séances par semaine':'Sessions per week','Exercice le plus exécuté':'Most performed exercise','séries':'sets','reps':'reps','Pas encore assez de semaines.':'Not enough weeks yet.','Aucune série validée pour l’instant.':'No validated set yet.','S’entraîner':'Training','Accueil':'Home','Effectuées aujourd’hui':'Completed today','Restantes aujourd’hui':'Remaining today','Séances restantes':'Remaining sessions','Séances restantes cette semaine':'Remaining sessions this week','Toutes les séances du jour sont validées ✓':'All of today’s sessions are done ✓','Voir la semaine':'View the week','Aucune séance prévue aujourd’hui':'No session planned today','Mes infos':'My info','Charge de référence PR':'PR reference load','Préférences de l’app':'App preferences','Complément':'Complement','Serveur indisponible : mode local':'Server unavailable: local mode','Mode local':'Local mode','Renfo':'Strength','Aérobie':'Aerobic','Marche':'Walk','Natation':'Swimming','Profil':'Profile','Voulez-vous vous déconnecter ?':'Do you want to sign out?','Mot de passe':'Password','Compte':'Account','Se connecter':'Sign in','Se déconnecter':'Sign out','Connecté':'Signed in','Code envoyé à':'Code sent to','Code':'Code','Adresse e-mail':'E-mail address','Recevoir le code':'Send code','Valider':'Confirm','Retour':'Back','Déconnecté':'Signed out','Données synchronisées':'Data synced','Synchronisation impossible, sauvegarde locale conservée':'Sync failed, local copy kept','Cette semaine':'This week','Semaine proposée':'Proposed week','Appliquer':'Apply','Garder':'Keep','Semaine inchangée':'Week unchanged','retirée, budget hebdomadaire atteint':'removed, weekly budget reached','Séance de judo':'Judo session','Judo':'Judo','Allure de seuil : effort soutenu, juste sous le seuil lactique, phrases courtes possibles.':'Threshold pace: sustained effort, just below lactate threshold, short sentences possible.','Échauffement de 10 minutes à allure facile':'10-minute warm-up at easy pace','Bloc soutenu à allure de seuil, sans accélérer':'Sustained block at threshold pace, no surging','Retour au calme de 10 minutes':'10-minute cool-down','Montées rapides en côte pour la puissance et la force des jambes. Efforts courts, récupération complète.':'Short fast hill climbs for leg power and strength. Short efforts, full recovery.','Départ en bas de côte, buste légèrement incliné':'Start at the foot of the hill, torso slightly leaned forward','Montée rapide en gardant la cadence et une foulée courte':'Climb fast, keeping cadence and a short stride','Descente lente, retour au bas de la côte pour récupérer':'Walk or jog slowly back down to recover','Sortie longue à allure facile, pour l’endurance et l’économie de course. Durée croissante au fil des semaines.':'Long easy run for endurance and running economy. Duration grows over the weeks.','Départ très progressif, premiers kilomètres lents':'Very gradual start, first kilometres slow','Allure constante, hydratation et alimentation si la sortie dépasse 60 min':'Steady pace; hydrate and fuel if the run exceeds 60 min','Fin de sortie contrôlée, sans accélération':'Controlled finish, no surge','Footing court à allure facile, conversation possible. Il construit la base du volume hebdomadaire et favorise la récupération.':'Short easy run at a comfortable pace, conversation possible. It builds the weekly volume base and aids recovery.','Départ progressif, 5 minutes de marche ou de trot':'Gradual start, 5 minutes of walking or easy jogging','Allure stable, respiration maîtrisée, foulée relâchée':'Steady pace, controlled breathing, relaxed stride','Retour au calme avec étirements légers':'Cool-down with light stretching','Maintien d’une plaque serrée entre les doigts et le pouce, pour la force de préhension et l’endurance des avant-bras.':'Holding a plate pinched between fingers and thumb, for grip strength and forearm endurance.','Plaque saisie à deux mains, pincée à la verticale':'Plate pinched with both hands, held vertically','Maintien du poids, épaules basses':'Hold the weight, shoulders down','Relâchement contrôlé, sans lâcher la plaque':'Controlled release, plate kept pinched','Montée de la corde avec les bras et les jambes, pour les obstacles Spartan et la préhension.':'Rope climb with arms and legs, for Spartan obstacles and grip.','Corde saisie, jambes enroulées ou en appui':'Rope gripped, legs wrapped or pressing','Traction des bras et montée par les jambes':'Pull with the arms and climb with the legs','Descente contrôlée, mains serrées':'Controlled descent, hands tight','Suspension libre à la barre, bras tendus, pour la préhension et la santé des épaules.':'Free hang from the bar, arms straight, for grip strength and shoulder health.','Prise pronation, bras tendus, épaules actives':'Overhand grip, arms straight, shoulders active','Maintien le plus longtemps possible, sans balancement':'Hold as long as possible, no swinging','Relâchement contrôlé':'Controlled release','Pas de séance ce jour.':'No session this day.','+ Ajouter une séance':'+ Add a session','Toutes les séances de la semaine sont validées ✓':'All sessions of the week are validated ✓','Ajouter une séance':'Add a session','Modifier la séance':'Edit session','Retour':'Back','Rétablir la séance prévue':'Restore planned session','Rétablir la séance prévue':'Restore planned session','Durée (min)':'Duration (min)','RPE (1 à 10)':'RPE (1 to 10)','Dénivelé + (m)':'Elevation gain (m)','Distance (km)':'Distance (km)','Séance rapide (côtes, fractionné)':'Fast session (hills, intervals)','Enregistrer la course':'Save run','Course enregistrée':'Run saved','Unités de charge':'Load units','Séries créditées':'Sets credited','Répartition':'Split','Objectif semaine':'Week goal','Dernière séance prévue':'Last planned session','Il ne reste aucune autre séance cette semaine. Tu peux la replanifier à un autre jour.':'No other session left this week. You can reschedule it to another day.','Supprimer cette séance ?':'Delete this session?','La charge de cette séance sera réintégrée aux différentes autres séances restantes.':'Its load will be redistributed to the other remaining sessions.','Choisis le nouveau jour':'Choose the new day','Séance reportée':'Session moved','Séance supprimée':'Session deleted','Séance ajoutée':'Session added','Exercice ajouté':'Exercise added','Exercice retiré':'Exercise removed','Séance retirée':'Session removed','Séance personnalisée enregistrée':'Custom session saved','Séance validée':'Session validated','Séance remise en cours':'Session reopened','Semaine recalculée':'Week recalculated','Charges recalculées':'Loads recalculated','Profil enregistré':'Profile saved','Indique au moins une série':'Enter at least one set','Indique la durée et le RPE':'Enter duration and RPE','Max des séries':'Max sets','Séries remises à 0':'Sets reset to 0','Profil':'Profile','Sexe':'Sex','Homme':'Male','Femme':'Female','Âge':'Age','Taille (cm)':'Height (cm)','Poids (kg)':'Weight (kg)','Sport pratiqué':'Sport','Plan d’entraînement':'Training plan','Catégorie visée (kg)':'Target category (kg)','Maintien':'Maintenance','Prise de masse':'Weight gain','Sèche':'Cutting','Préparation judo':'Judo preparation','Préparation marathon':'Marathon preparation','Format Spartan':'Spartan format','Historique':'History','Total poussé :':'Total lifted:','Aucune série enregistrée pour l’instant.':'No sets recorded yet.','Indique le nombre de séries pour chaque exercice':'Enter the number of sets for each exercise','Indique les séries effectuées pour chaque exercice':'Enter the sets performed for each exercise','Ajouter des exercices':'Add exercises','Ajouter à la séance':'Add to session','Enregistrer la séance':'Save session','Nombre de séances effectuées':'Sessions completed','Séries à effectuer':'Sets to perform','Commentaire':'Comment','Retirer cet exercice':'Remove this exercise','Pas encore de description pour cet exercice.':'No description yet for this exercise.','Départ':'Start','Phase centrale':'Middle phase','Fin du mouvement':'End of movement','Énergie':'Energy','Besoin journalier':'Daily requirement','Protéines':'Protein','Glucides':'Carbohydrates','Lipides':'Fat','Repas conseillé':'Suggested meals','Matin':'Morning','Midi':'Lunch','Soir':'Evening','Collation':'Snack','Touche en dehors pour fermer':'Tap outside to close','Renseigne ton profil (Réglages › Personnel) pour voir tes besoins.':'Fill in your profile (Settings › Personal) to see your needs.','Saisis ton PR : les charges prévues sont recalculées en % selon les répétitions. Vide = charge de départ.':'Enter your PR: planned loads are recalculated as a % of it based on reps. Empty = starting load.','Maintien : option la plus stable pendant un bloc d’entraînement chargé.':'Maintenance: the most stable option during a heavy training block.','Sprint : 5 km, environ 20 obstacles.':'Sprint: 5 km, about 20 obstacles.','Super : 10 km, environ 25 obstacles.':'Super: 10 km, about 25 obstacles.','Beast : 21 km, environ 30 obstacles.':'Beast: 21 km, about 30 obstacles.','Ultra : 50 km, environ 60 obstacles.':'Ultra: 50 km, about 60 obstacles.','Choisis un format Spartan.':'Choose a Spartan format.','Pendant la préparation judo, un déficit doit rester encadré pour ne pas nuire à la force et à la récupération.':'During judo preparation, any deficit must stay supervised so it does not hurt strength and recovery.','Marathon : le volume hebdomadaire se pilote en kilomètres, avec une sortie longue par semaine. Hausse de volume limitée à environ 10 % par semaine.':'Marathon: weekly volume is managed in kilometres, with one long run per week. Volume increase limited to about 10% per week.','Ajouter':'Add','Course à pied':'Running','Entraînement judo':'Judo training','Séance crossfit':'Crossfit session','Séance personnalisée':'Custom session','Spartan Race':'Spartan Race','Judo':'Judo','Fitness':'Fitness','Préparation physique judo':'Judo physical preparation','Mode sombre':'Dark mode','Personnel':'Personal','Réglages':'Settings','Langue':'Language','Fermer':'Close','Annuler':'Cancel','Enregistrer':'Save','Ouvrir':'Open','Français':'Français','Valider':'Finish','Terminé':'Finished','Sledge pull':'Sledge pull','Plate core rotation':'Plate core rotation','Pompes':'Push-ups','Dips':'Dips','Développé incliné haltères':'Incline dumbbell press','Face pull':'Face pull','Tirage horizontal':'Seated row','Hip thrust':'Hip thrust','Goblet squat':'Goblet squat','Good morning':'Good morning','Soulevé de terre unilatéral':'Single-leg Romanian deadlift','Pont fessier':'Glute bridge','Dead bug':'Dead bug','Bird dog':'Bird dog','Mountain climbers':'Mountain climbers','Relevé de jambes suspendu':'Hanging leg raise','Suspension (dead hang)':'Dead hang','Farmer carry':'Farmer carry','Sandbag carry':'Sandbag carry','Bear crawl':'Bear crawl','Montée de corde':'Rope climb','Strides (accélérations)':'Strides','Kettlebell swing':'Kettlebell swing','Medicine ball slam':'Medicine ball slam','Sled push':'Sled push','Uchi-komi':'Uchi-komi','Randori':'Randori','Judo technique':'Judo technique','Élévation mollets':'Calf raises','Step-up':'Step-up','Fentes marchées':'Walking lunges','Montées de genoux':'High knees','Pas chassés':'Shuffles','Course en côte':'Hill sprints','Easy run':'Easy run','Threshold':'Threshold','Long run':'Long run','Préparation course (général)':'General running preparation','Distance visée':'Target distance','Semi-marathon':'Half marathon','Marathon':'Marathon'};
 function subsEN(v){ let r=String(v); for(const [a,b] of SUBS_EN) r=r.split(a).join(b); return r; }
 const ORIG_ATTR=new WeakMap();
 function translateAttrs(){
@@ -1753,7 +1795,7 @@ function openHelp(){
   ${L([
    X('Une séance de judo n’est pas modifiable : si tu la supprimes, ses exercices ne sont pas repris dans une autre séance de judo.','A judo session cannot be changed: if you delete it, its exercises are not moved into another judo session.'),
    X('La charge non couverte est reportée sur les séances annexes (force, puissance, endurance) en augmentant leurs séries, dans la limite de 10 séries par exercice.','Uncovered load is carried over to the side sessions (strength, power, endurance) by adding sets, up to 10 sets per exercise.'),
-   X('S’il reste une charge que les séances annexes ne peuvent pas absorber, une séance « Extra » est ajoutée : une course à pied, dont la distance couvre le reliquat à l’allure indiquée (6:00 /km par défaut, 15 km au maximum). La distance et l’allure s’affichent à la place des répétitions.','If some load remains that the side sessions cannot absorb, an “Extra” session is added: a run whose distance covers the remainder at the indicated pace (6:00 /km by default, 15 km maximum). Distance and pace are shown in place of reps.'),
+   X('Le reliquat d’une séance validée est d’abord réparti, série par série, dans les séances encore non effectuées de la semaine. À défaut de place, une course planifiée absorbe le solde. Si même la course ne peut pas le prendre, une fenêtre propose d’accepter le manque à gagner sur l’objectif hebdomadaire, ou d’annuler la validation de la séance.','The remainder of a validated session is first spread, series by series, across the weekly sessions not yet done. If there is no room, a planned run absorbs the rest. If even the run cannot take it, a window offers to accept the shortfall on the weekly goal, or to cancel the session’s validation.'),
    X('Le but est que le budget total de la semaine corresponde au budget initial.','The aim is for the week’s total budget to match the initial budget.')
   ])}
   ${H(X('Cycles','Cycles'))}
@@ -1863,12 +1905,18 @@ main.addEventListener('click',e=>{
   }
 });
 function setDone(sid,on){
+  if(on){ data.last=data.last||{}; data.last[sid]=wkOf(W()); } else if(data.last) delete data.last[sid];
   const w=W(); w.done[sid]=on;
   if(on){ w.doneDay=w.doneDay||{}; const sx=sessions(w).find(x=>x.id===sid); if(sx) w.doneDay[sx.id]=sx.day; } else if(w.doneDay){ delete w.doneDay[sid]; }
   if(on) journalSession(w,sid);
   save(); runRecalc(true);
   if(on) setTimeout(()=>showNutriNotif(sid),900);
+  if(on) setTimeout(()=>{ const w2=W(); if((w2.gap||0)>0.15*budgetOf()) gapPop(sid); },1600);
   toast(w.done[sid]?'Séance validée':'Séance remise en cours');
+}
+function exOkOf(sid){ const w=W(), sx=sessions(w).find(x=>x.id===sid); if(!w.done[sid]) return true; if(!sx) return false; const empty=!sx.exos.some(e=>(w.sets[e.id]||0)>0); return empty&&!!(w.gapOk||{})[sid]&&sx.day===todayIdx; }
+function gapPop(sid){
+  showPop(T('Séance non planifiable'),[T('La séance non effectuée ne peut être planifiée dans la semaine selon les règles actuelles.'),T('Accepter le manque à gagner sur l’objectif hebdomadaire ?')],T('Accepter'),()=>{ const w=W(); w.gapOk=w.gapOk||{}; w.gapOk[sid]=true; save(); },T('Annuler la validation'),()=>setDone(sid,false));
 }
 // Séances avec course (km + allure chiffrée) : distance et allure réelles demandées à la validation
 function runExos(sid){ const sx=sessions(W()).find(x=>x.id===sid); if(!sx) return []; return sx.exos.filter(e=>e.km>0&&/\d:\d\d/.test(e.pace||'')); }
