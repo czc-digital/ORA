@@ -772,7 +772,7 @@ function openProfile(){
     <div class="row" style="align-items:center"><span>${T('Mes infos')}</span><button class="ic" data-prof="per" aria-label="${T('Mes infos')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></button></div>
     <div class="row" style="align-items:center"><span>${T('Charge de référence PR')}</span><button class="ic" data-prof="pr" aria-label="${T('Charge de référence PR')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6.5v11M18 6.5v11M3 9.5v5M21 9.5v5M6 12h12"/></svg></button></div>
     <div class="row" style="align-items:center"><span>${T('Historique')}</span><button class="ic" data-prof="hist" aria-label="${T('Historique')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l3-4 3 2 3.5-5.5 2.5 1.5 3-5 3-1"/></svg></button></div>
-    <div class="row" style="align-items:center"><span>${T('Compte')}</span><span class="muted" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;min-width:0">${sbUser?esc(sbUser.email):''}</span>${sbUser?`<button class="mini" data-prof="out">${T('Se déconnecter')}</button>`:`<button class="mini" data-prof="in">${T('Se connecter')}</button>`}</div>
+    <div class="row" style="align-items:center"><span>${T('Compte')}</span>${sbUser?`<button class="mini" data-prof="out">${T('Se déconnecter')}</button>`:`<button class="mini" data-prof="in">${T('Se connecter')}</button>`}</div>
     <button class="txtclose hclose" data-close="1">${T('Fermer')}</button>`;
   document.getElementById('ov').classList.add('show');
 }
@@ -918,11 +918,10 @@ function openSettings(){
     <div class="row" style="align-items:center"><span>${T('Langue')}</span><button class="mini" id="langBtn">${data.lang==='en'?'EN':'FR'}</button></div>
     <div class="row" style="align-items:center"><span>${TX('Aide')}</span><button class="mini" id="helpBtn" style="width:30px;padding:4px 0;text-align:center">?</button></div>
 
-    ${sbUser?`<div style="text-align:center;margin-top:12px"><button class="mini" id="accBtn">${T('Se déconnecter')}</button></div>`:''}
+    <div class="row" style="align-items:center"><span>${T('Compte')}</span>${sbUser?`<button class="mini" data-prof="out">${T('Se déconnecter')}</button>`:`<button class="mini" data-prof="in">${T('Se connecter')}</button>`}</div>
     <button class="txtclose hclose" data-close="1">${T('Fermer')}</button>`;
   document.getElementById('ov').classList.add('show');
   document.getElementById('sw').onclick=()=>{setTheme(currentTheme()==='dark'?'light':'dark');openSettings()};
-  const ab=document.getElementById('accBtn'); if(ab) ab.onclick=()=>confirmLogout();
   document.getElementById('langBtn').onclick=()=>openLang();
   document.getElementById('helpBtn').onclick=()=>openHelp();
 
