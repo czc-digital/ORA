@@ -1,6 +1,6 @@
 {
-  "name": "Suivi séances",
-  "short_name": "Séances",
+  "name": "ORA",
+  "short_name": "ORA",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

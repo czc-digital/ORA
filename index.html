@@ -3,7 +3,7 @@
 <head>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Séances">
+<meta name="apple-mobile-web-app-title" content="ORA">
 <meta name="theme-color" content="#141416">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -11,7 +11,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Suivi des séances</title>
+<title>ORA</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@100;400;600;700&family=Nunito+Sans:wght@400&family=Montserrat:wght@800&display=swap" rel="stylesheet">
 <style>
@@ -66,12 +66,14 @@ main{padding:12px;max-width:640px;margin:0 auto;padding-bottom:90px}
 .jdc{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:11px;font-weight:600}
 .jdc.on{background:var(--voltBg);border-color:var(--accInk);color:var(--accTxt)}
 h1,h2,h3,.lbl,.sumh b,.hbox h2,.stickyh h2{font-family:Gilroy,Montserrat,sans-serif;font-weight:700;letter-spacing:.01em}
-.jdbadge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:1px solid var(--accInk);border-radius:50%;background:var(--voltBg);color:var(--accTxt);font:600 12px/1 Nunito,sans-serif;cursor:pointer}
+.jdbadge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:1px solid transparent;border-radius:50%;background:var(--voltBg);color:var(--accTxt);font:600 12px/1 Nunito,sans-serif;cursor:pointer}
 .tip{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:400;line-height:1.45;color:var(--mut);margin-bottom:12px}
 .hrow{display:flex;align-items:center;gap:8px}
 .hn{flex:1;min-width:0;overflow-wrap:anywhere}
 .row .rp{margin-left:auto;margin-right:10px;text-align:right;white-space:nowrap}
-.grp{border:1px solid var(--line);border-radius:14px;padding:6px 10px;margin-bottom:10px}
+.grp{border:1px solid var(--line);border-radius:14px;padding:6px 10px;margin-bottom:10px;background:#EDEBE6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .grp{background:var(--card)}}
+:root[data-theme=dark] .grp{background:var(--card)}
 .gt{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:4px 0 2px;text-align:center}
 .ob{font-size:11px;color:var(--mut);font-weight:400;margin-left:4px}
 .grp .row:last-child{border-bottom:none}
@@ -92,10 +94,11 @@ h1,h2,h3,.lbl,.sumh b,.hbox h2,.stickyh h2{font-family:Gilroy,Montserrat,sans-se
 .exo .p{font-size:13px;font-weight:600;min-width:34px;text-align:right;touch-action:none;padding:6px 4px;user-select:none}
 .exo.full{background:rgba(165,248,75,.15);border-color:var(--accInk)}
 .exo.armed{outline:2px solid var(--acc)}
-.sdone{width:100%;margin-top:4px;padding:12px;border:none;background:none;color:var(--sdoneC);font-weight:600}
+.sdone{width:100%;margin-top:4px;padding:12px;border:none;border-radius:12px;background:none;color:var(--sdoneC);font-weight:600}
 .sdone:active{color:var(--volt)}
 .txtclose{display:block;margin:18px auto 4px;background:none;border:none;color:var(--txt);font:inherit;font-weight:700;font-size:16px;padding:10px 16px;cursor:pointer}
 .txtclose:active{color:var(--volt)}
+.txtclose.hclose{margin-top:calc(18px + env(safe-area-inset-bottom,0px) / 2)}
 .sdone.on{background:var(--voltBg);border-color:var(--volt);color:var(--doneTxt)}
 .mod{width:100%;margin-top:6px;padding:10px;border-radius:12px;border:1px solid var(--line);background:none;font-weight:600}
 .addex{display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:0;margin:0 0 8px;padding:6px 10px;border:none;border-radius:8px;background:var(--bg);color:var(--accInk);font-size:15px;font-weight:600}
@@ -103,6 +106,7 @@ h1,h2,h3,.lbl,.sumh b,.hbox h2,.stickyh h2{font-family:Gilroy,Montserrat,sans-se
 .addmenu{background:var(--voltBg);color:#111;border:none;border-radius:999px;padding:9px 28px;font-weight:700;font-size:15px}
 .hbtns{display:flex;gap:6px;flex-wrap:nowrap;white-space:nowrap}
 .sh h3{padding-left:12px;margin:0}
+.sh h3.htag{background:transparent;border:1px solid var(--volt)}
 .hb{padding:6px 9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:12px;font-weight:600;white-space:nowrap}
 .empty{text-align:center;color:var(--mut);padding:30px 10px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
@@ -111,20 +115,28 @@ h1,h2,h3,.lbl,.sumh b,.hbox h2,.stickyh h2{font-family:Gilroy,Montserrat,sans-se
 .switch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
 .switch[aria-checked=true]{background:var(--voltBg)}
 .switch[aria-checked=true]::after{transform:translateX(22px)}
-.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(2px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:6px 10px;background:var(--card);border:1px solid var(--mut);border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.18);z-index:6}
+.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(2px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-evenly;gap:0;width:203px;box-sizing:border-box;padding:6px 10px;background:var(--card);border:1px solid var(--mut);border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.18);z-index:6}
 .bottom button{background:none;border:none;color:var(--mut);width:44px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:999px}
 .bottom button:active{color:var(--txt)}
 .ic{width:34px;height:34px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#111;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,#F4FFD9,#A5F84B) border-box;border:2px solid transparent;cursor:pointer}
 .ic svg{width:16px;height:16px}
-.home h1{font-size:18px;margin:6px 0 14px;text-transform:capitalize}
+:root .ic{color:#111}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ic{color:#A5F84B}}
+:root[data-theme=dark] .ic{color:#A5F84B}
+.home h1{font-family:'Nunito Sans',sans-serif;font-size:12.8px;font-weight:400;color:#8a8a8f;text-align:center;margin:6px 0 14px;text-transform:capitalize}
 .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .hcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .hgrid .hcard{margin-bottom:0}
 .hcard .n{font-size:32px;font-weight:700;line-height:1.1}
 .hcard .t{font-size:13px;color:var(--mut)}
 .hli{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
-.hweek{width:100%;background:var(--voltBg);color:var(--accTxt);border:1px solid var(--acc);font-weight:700;padding:10px 14px;margin-bottom:12px}
+.hweek{width:100%;height:55px;background:var(--voltBg);color:var(--accTxt);border:none;font-weight:600;border-radius:10px;padding:14px;margin-bottom:12px}
 .hcard .muted{font-size:15px;padding:8px 0}
+.hsep{height:0;border-top:1px solid var(--line);margin:14px 0 0}
+.hsubrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hcard.hsect{padding-top:0}
+.hsect > .htitle,.hsect > .reg-head{height:44px;margin:0;display:flex;align-items:center}
+.reg-head + .hsep{margin-top:0}
 .hprog{font-size:20px;font-weight:700;margin:4px 0 6px}
 .hrowl{display:flex;justify-content:space-between;gap:12px}
 .hprogl{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap}
@@ -138,7 +150,7 @@ h1,h2,h3,.lbl,.sumh b,.hbox h2,.stickyh h2{font-family:Gilroy,Montserrat,sans-se
 .hli.hrowl{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:6px 0;min-height:30px}
 .hli.hrowl .muted{font-size:12px;color:#8a8a8f}
 .hrow{display:flex;gap:12px;margin-bottom:4px}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;z-index:10}
+.ov{position:fixed;inset:0;background:transparent;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;z-index:10}
 .ov.show{display:flex}
 .lock{position:fixed;inset:0;background:#FFFDF7;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 16px 40px;z-index:40}
 .lock.show{display:flex}
@@ -156,14 +168,23 @@ input,select,textarea{font-size:16px}
 .cf{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:12;padding:16px}
 .cf.show{display:flex}
 .cf .box{background:var(--card);border-radius:16px;padding:18px;width:min(88vw,340px)}
-.nt{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:13;padding:16px}
+.nt{position:fixed;inset:0;background:transparent;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;z-index:13;padding:16px}
 .nt.show{display:flex}
-.nt .box{background:var(--card);border-radius:16px;padding:18px;width:min(90vw,360px);font-size:14px;max-height:86vh;overflow-y:auto;scrollbar-width:none}
+.nt .box{border-radius:16px;padding:18px;width:min(90vw,360px);font-size:14px;max-height:86vh;overflow-y:auto;scrollbar-width:none;background:linear-gradient(rgba(247,247,247,.3),rgba(247,247,247,.3)),linear-gradient(rgba(237,235,230,.55),rgba(237,235,230,.55));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .nt .box{background:linear-gradient(rgba(31,31,35,.3),rgba(31,31,35,.3)),linear-gradient(rgba(38,38,43,.55),rgba(38,38,43,.55))}}
+:root[data-theme=dark] .nt .box{background:linear-gradient(rgba(31,31,35,.3),rgba(31,31,35,.3)),linear-gradient(rgba(38,38,43,.55),rgba(38,38,43,.55))}
 .nt h3{margin:0 0 8px;font-size:16px}
 .warn2{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 10px;margin-top:10px;font-size:13px;line-height:1.4}
-.nt input,.nt select{width:110px;font:inherit;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:4px}
+.nt input,.nt select{width:128px;text-align:right;font:inherit;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:4px}
+.nt select{-webkit-appearance:none;appearance:none;background-image:none;width:128px;text-align:right;text-align-last:right;padding-right:8px}
 .modal{max-height:76vh;max-height:76dvh;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
-.ov .modal{border-radius:16px;max-width:min(92vw,420px);max-height:80vh;max-height:80dvh}
+.ov .modal .stickyh{top:-16px;background:linear-gradient(rgba(247,247,247,.3),rgba(247,247,247,.3)),linear-gradient(rgba(237,235,230,.55),rgba(237,235,230,.55));box-shadow:0 -30px 0 rgba(237,235,230,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ov .modal .stickyh{background:linear-gradient(rgba(31,31,35,.3),rgba(31,31,35,.3)),linear-gradient(rgba(38,38,43,.55),rgba(38,38,43,.55));box-shadow:0 -30px 0 rgba(38,38,43,.55)}}
+:root[data-theme=dark] .ov .modal .stickyh{background:linear-gradient(rgba(31,31,35,.3),rgba(31,31,35,.3)),linear-gradient(rgba(38,38,43,.55),rgba(38,38,43,.55));box-shadow:0 -30px 0 rgba(38,38,43,.55)}
+.ov .modal .stickyh .hbox{background:transparent}
+.ov .modal{border-radius:16px;max-width:min(92vw,420px);max-height:80vh;max-height:80dvh;background:linear-gradient(rgba(247,247,247,.3),rgba(247,247,247,.3)),linear-gradient(rgba(237,235,230,.55),rgba(237,235,230,.55));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ov .modal{background:linear-gradient(rgba(31,31,35,.3),rgba(31,31,35,.3)),linear-gradient(rgba(38,38,43,.55),rgba(38,38,43,.55))}}
+:root[data-theme=dark] .ov .modal{background:linear-gradient(rgba(31,31,35,.3),rgba(31,31,35,.3)),linear-gradient(rgba(38,38,43,.55),rgba(38,38,43,.55))}
 .mini{padding:6px 14px;border-radius:999px;border:1px solid var(--acc);background:none;color:var(--accInk);font-weight:600;font-size:14px}
 .desc{font-size:15px;line-height:1.4;margin-bottom:12px;padding-left:9px}
 .phases{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
@@ -180,7 +201,9 @@ main,header{-webkit-user-select:none;user-select:none}
 textarea{width:100%;min-height:80px;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;resize:vertical}
 .addbtn{display:inline-block;margin-top:12px;padding:12px 16px;border-radius:12px;border:1px solid var(--acc);background:var(--voltBg);color:var(--accTxt);font-weight:600}
 .rm{background:none;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12px;color:var(--mut)}
-.opt{font-family:Gilroy,Montserrat,sans-serif;font-weight:700;display:block;width:100%;text-align:left;padding:14px;margin-bottom:8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:15px;font-weight:600}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .opt{background:var(--card)}}
+:root[data-theme=dark] .opt{background:var(--card)}
+.opt{font-family:'Nunito Sans',sans-serif;font-weight:700;display:block;width:100%;text-align:left;padding:14px;margin-bottom:8px;border-radius:12px;border:1px solid var(--line);background:#EDEBE6;font-size:15px;font-weight:600}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:56px;padding:0;border-bottom:1px solid var(--line);font-size:15px}
 .row>span{display:flex;align-items:center}
 .row>button{align-self:center;margin:0}
@@ -475,16 +498,16 @@ function renderHome(){
     :`<div class="muted">${T('Toutes les séances de la semaine sont validées ✓')}</div>`;
   const st=homeStats();
   const top=histAgg().slice().sort((x,y)=>y[1].sets-x[1].sets)[0];
-  const topHtml=top?`<div class="hprog">${esc(T(top[0]))}</div><div class="muted">${top[1].sets} ${T('séries')} · ${top[1].reps} ${T('reps')}</div>`:`<div class="muted">${T('Aucune série validée pour l’instant.')}</div>`;
+  const topHtml=top?`<div class="hprogl"><span class="hprog">${esc(T(top[0]))}</span><span class="muted">${top[1].sets} ${T('séries')} · ${top[1].reps} ${T('reps')}</span></div>`:`<div class="muted">${T('Aucune série validée pour l’instant.')}</div>`;
   document.getElementById('main').innerHTML=`<div class="home">
     <h1>${esc(dateTxt)}</h1>
     ${programBox()}
-    <button class="mini hweek" id="homeWeek">${T('S’entraîner')}</button>
-    <div class="hcard"><div class="htitle">${T('Séances restantes')}</div>${remHtml}</div>
-    <div class="hcard">
-      <div class="reg-head"><span class="htitle">${T('Régularité')}</span><span class="reg-r"><b class="n">${st.total}</b> <span class="hsub">${T('Jours d’entraînement')}</span></span></div>
-      <div class="hsub">${T('Jour le plus entraîné')}</div>${barsSvg(st.perDay)}
-      <div class="hsub" style="margin-top:20px;margin-bottom:12px">${T('Séances par semaine')} · ${T('Moyenne')} : <b style="color:var(--txt)">${st.avg.toFixed(1)}</b></div>${st.perWeek.length<2?`<div class="muted">${T('Pas encore assez de semaines.')}</div>`:weekBarsSvg(st.perWeek,st.avg)}
+    <button class="hweek" id="homeWeek">${T('S’entraîner')}</button>
+    <div class="hcard hsect"><div class="htitle">${T('Séances restantes cette semaine')}</div>${remHtml}</div>
+    <div class="hcard hsect">
+      <div class="reg-head"><span class="htitle">${T('Régularité')}</span></div>
+      <div class="hsep"></div><div class="hsub">${T('Jour le plus entraîné')}</div>${barsSvg(st.perDay)}
+      <div class="hsep"></div><div class="hsub hsubrow" style="margin-top:20px;margin-bottom:12px"><span>${T('Séances par semaine')}</span><span>${T('Moyenne')} : <b style="color:var(--txt)">${st.avg.toFixed(1)}</b></span></div>${st.perWeek.length<2?`<div class="muted">${T('Pas encore assez de semaines.')}</div>`:weekBarsSvg(st.perWeek,st.avg)}
     </div>
     <div class="hcard"><div class="htitle" style="margin-bottom:4px">${T('Exercice le plus exécuté')}</div>${topHtml}</div>
   </div>`;
@@ -540,7 +563,7 @@ function render(){
     ${hiddenHtml}${sessions(w).filter(s=>s.day===selDay&&(!jDays().includes(selDay)||isJudoS(s))).map(s=>{
       const isDone=!!w.done[s.id], d=doneSets(s,w), p=planned(s), can=!isDone;
       return `<section class="sess">
-        <div class="sh" ${s.extra?`data-times="${s.id}"`:''}><h3 style="display:inline-block;margin-left:6px;background:${colorOf(s)};color:#111;padding:2px 10px;border-radius:999px">${esc(T(s.name))}${s.times>1?' ×'+s.times:''}</h3><span class="hbtns">${!isDone&&!s.log?`<button class="hb" data-move="${s.id}">${T('Reporter')}</button>`:''}${can?`<button class="hb" data-mod="${s.id}">${T('Modifier')}</button>`:''}${s.extra?`<button class="hb" data-rm="${s.id}">${T('Retirer')}</button>`:''}</span></div>
+        <div class="sh" ${s.extra?`data-times="${s.id}"`:''}><h3 class="htag" style="display:inline-block;margin-left:6px;color:${colorOf(s)};padding:2px 10px;border-radius:999px">${esc(T(s.name))}${s.times>1?' ×'+s.times:''}</h3><span class="hbtns">${!isDone&&!s.log?`<button class="hb" data-move="${s.id}">${T('Reporter')}</button>`:''}${can?`<button class="hb" data-mod="${s.id}">${T('Modifier')}</button>`:''}${s.extra?`<button class="hb" data-rm="${s.id}">${T('Retirer')}</button>`:''}</span></div>
         ${s.exos.map(e=>{
           const c=Math.min(w.sets[e.id]||0,e.sets), full=c>=e.sets;
           return `<button class="exo ${full?'full':''}" data-e="${e.id}">
@@ -549,8 +572,8 @@ function render(){
             <span class="p" data-sw="${e.id}">${c}/${e.sets}</span></button>`;
         }).join('')}
 <button class="sdone ${isDone?'on':''}" data-s="${s.id}">${isDone?'✓ '+T('Terminé'):T('Valider')}</button>
-      </section>${can&&!s.log?`<div class="addwrap" style="margin:-4px 0 14px"><button class="addmenu" data-addmenu="${s.id}">${T('Ajouter')}</button></div>`:''}`;
-    }).join('') || (jDays().includes(selDay)?'':`<div class="empty">Pas de séance ce jour.<br><button class="addbtn" data-add="1">+ Ajouter une séance</button></div>`)}
+      </section>${can&&!s.log?`<div class="addwrap" style="margin:16px 0 14px;display:flex;justify-content:center"><button class="addmenu" data-addmenu="${s.id}">${T('Ajouter')}</button></div>`:''}`;
+    }).join('') || (jDays().includes(selDay)?'':`<div class="empty">Pas de séance ce jour.<br><button class="addbtn" data-add="1">${T('Ajouter une séance')}</button></div>`)}
   `;
 }
 
@@ -746,16 +769,15 @@ const CROSSFIT={name:'Séance crossfit',exos:[{name:'Burpees',sets:3,reps:10,kg:
 function srcOf(k){if(EXTRA[k])return EXTRA[k];if(k==='crossfit')return CROSSFIT;const t=TEMPLATE.find(s=>s.id===k);return{name:t.name,exos:t.exos}}
 function openProfile(){
   document.getElementById('modal').innerHTML=`<h2 style="margin:0 0 18px">${T('Profil')}</h2>
-    <div class="row" style="align-items:center"><span>${T('Mes infos')}</span><button class="ic" data-prof="per" aria-label="${T('Mes infos')}"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></button></div>
-    <div class="row" style="align-items:center"><span>${T('Charge de référence PR')}</span><button class="ic" data-prof="pr" aria-label="${T('Charge de référence PR')}"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round"><path d="M6 6.5v11M18 6.5v11M3 9.5v5M21 9.5v5M6 12h12"/></svg></button></div>
-    <div class="row" style="align-items:center"><span>${T('Historique')}</span><button class="ic" data-prof="hist" aria-label="${T('Historique')}"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l3-4 3 2 3.5-5.5 2.5 1.5 3-5 3-1"/></svg></button></div>
+    <div class="row" style="align-items:center"><span>${T('Mes infos')}</span><button class="ic" data-prof="per" aria-label="${T('Mes infos')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></button></div>
+    <div class="row" style="align-items:center"><span>${T('Charge de référence PR')}</span><button class="ic" data-prof="pr" aria-label="${T('Charge de référence PR')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6.5v11M18 6.5v11M3 9.5v5M21 9.5v5M6 12h12"/></svg></button></div>
+    <div class="row" style="align-items:center"><span>${T('Historique')}</span><button class="ic" data-prof="hist" aria-label="${T('Historique')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l3-4 3 2 3.5-5.5 2.5 1.5 3-5 3-1"/></svg></button></div>
     <div class="row" style="align-items:center"><span>${T('Compte')}</span><span class="muted" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;min-width:0">${sbUser?esc(sbUser.email):''}</span>${sbUser?`<button class="mini" data-prof="out">${T('Se déconnecter')}</button>`:`<button class="mini" data-prof="in">${T('Se connecter')}</button>`}</div>
-    <button class="txtclose" data-close="1">${T('Fermer')}</button>`;
+    <button class="txtclose hclose" data-close="1">${T('Fermer')}</button>`;
   document.getElementById('ov').classList.add('show');
 }
 function openAddChoice(sid){
-  document.getElementById('modal').innerHTML=`<h2>${T('Ajouter')} · ${dayL(selDay)}</h2>
-    <button class="opt" data-choose="session">${T('Ajouter une séance')}</button>
+  document.getElementById('modal').innerHTML=`<button class="opt" data-choose="session">${T('Ajouter une séance')}</button>
     <button class="opt" data-choose="ex:${sid}">${T('Ajouter un exercice')}</button>
     <button class="txtclose" data-close="1">${T('Annuler')}</button>`;
   document.getElementById('ov').classList.add('show');
@@ -768,8 +790,7 @@ function openModifyMenu(id){
 function renderMenu(){
   const ts=sm.mode==='modify'?sessions(W()).find(x=>x.id===sm.target):null;
   const canDel=!!ts&&!W().done[ts.id]&&!ts.extra&&!ts.log&&!ts.exos.some(e=>(W().sets[e.id]||0)>0);
-  document.getElementById('modal').innerHTML=`<h2>${sm.mode==='add'?'Ajouter une séance':'Modifier la séance'} · ${dayL(sm.day)}</h2>
-    <button class="opt" data-opt="course">Course à pied</button>
+  document.getElementById('modal').innerHTML=`    <button class="opt" data-opt="course">Course à pied</button>
     <button class="opt" data-opt="crossfit">Séance crossfit</button>
     ${TEMPLATE.map(s=>`<button class="opt" data-opt="${s.id}">${esc(s.name)}</button>`).join('')}
     ${sm.revertible?'<button class="opt" data-revert="1">↶ Rétablir la séance prévue</button>':''}
@@ -864,12 +885,14 @@ function rebuild(w,s){
 }
 function isAddon(id){const a=W().addons||{};return Object.values(a).some(l=>l.some(x=>x.id===id))}
 function removeAddon(id){const w=W();for(const k in (w.addons||{})) w.addons[k]=w.addons[k].filter(x=>x.id!==id);save();closeOv();render();toast('Exercice retiré')}
+const EX_ABR=[['Soulevé de terre unilatéral','Soulevé terre unilat.'],['Sauts pliométriques','Sauts pliom.'],['Soulevé de terre roumain','Soulevé terre roum.'],['Développé incliné haltères','Dév. incliné halt.'],['Relevé de jambes suspendu','Relevé jambes susp.'],['Strides (accélérations)','Strides (accél.)'],['Suspension (dead hang)','Suspension (dead h.)'],['Circuit judo sans contact','Circuit judo s/ contact'],['Séance personnalisée','Séance perso.'],['Single-leg Romanian deadlift','Single-leg RDL'],['Incline dumbbell press','Incl. DB press'],['Plyometric jumps','Plyo jumps']];
+function shortEx(n){ const h=EX_ABR.find(x=>x[0]===n); return h?h[1]:n; }
 function openExPicker(sid){
   sm={mode:'addex',day:0,target:sid,revertible:false};
   document.getElementById('modal').innerHTML=`<h2>Ajouter des exercices</h2>
     <div class="muted" style="margin-bottom:6px;font-size:80%">Indique le nombre de séries pour chaque exercice</div>
     <div style="height:14px"></div>
-    ${groupRows(catalog(),e=>`<div class="row"><span>${esc(T(e.name))}${objOf(e.name)}</span><span class="rp muted" style="font-size:13px;white-space:nowrap">${e.reps} rep</span><input type="number" min="0" max="30" value="0" inputmode="numeric" data-cat="${esc(e.name)}" data-reps="${e.reps}" data-kg="${e.kg}" style="width:64px;font:inherit;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:4px"></div>`)}
+    ${groupRows(catalog(),e=>`<div class="row"><span>${esc(shortEx(T(e.name)))}${objOf(e.name)}</span><span style="display:flex;align-items:center;gap:6px;flex-shrink:0"><span class="rp muted" style="font-size:13px;white-space:nowrap">${e.reps} rep</span><input type="number" min="0" max="30" value="0" inputmode="numeric" data-cat="${esc(e.name)}" data-reps="${e.reps}" data-kg="${e.kg}" style="width:51px;font:inherit;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:4px"></span></div>`)}
     <button class="close" data-confirm="addex">Ajouter à la séance</button>
     <button class="txtclose" data-close="1">Annuler</button>`;
   document.getElementById('ov').classList.add('show');
@@ -896,7 +919,7 @@ function openSettings(){
     <div class="row" style="align-items:center"><span>${TX('Aide')}</span><button class="mini" id="helpBtn" style="width:30px;padding:4px 0;text-align:center">?</button></div>
 
     ${sbUser?`<div style="text-align:center;margin-top:12px"><button class="mini" id="accBtn">${T('Se déconnecter')}</button></div>`:''}
-    <button class="txtclose" data-close="1">${T('Fermer')}</button>`;
+    <button class="txtclose hclose" data-close="1">${T('Fermer')}</button>`;
   document.getElementById('ov').classList.add('show');
   document.getElementById('sw').onclick=()=>{setTheme(currentTheme()==='dark'?'light':'dark');openSettings()};
   const ab=document.getElementById('accBtn'); if(ab) ab.onclick=()=>confirmLogout();
@@ -1469,7 +1492,7 @@ function openPersonal(){
     <div class="row" id="pJDRow" style="display:none"><span>${TX('Séances judo / semaine')}</span><button type="button" id="pJDN" class="jdbadge" aria-label="Choisir les jours de judo" aria-expanded="false"></button></div>
     <div id="pJDays" style="display:none"></div>
     <div id="pWarn" class="warn2" style="display:none"></div>
-    <div style="display:flex;gap:8px;margin-top:12px"><button class="hb" id="pCancel" style="flex:1">${TX('Fermer')}</button><button class="hb" id="pSave" style="flex:1;background:var(--voltBg);color:var(--accTxt);border-color:var(--accInk)">${TX('Enregistrer')}</button></div>`;
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="hb" id="pCancel" style="flex:1">${TX('Fermer')}</button><button class="hb" id="pSave" style="flex:1;background:var(--voltBg);color:var(--accTxt);border-color:transparent">${TX('Enregistrer')}</button></div>`;
   document.getElementById('nt').classList.add('show');
   document.getElementById('pSave').onclick=savePersonal;
   ['pG','pW','pSex','pOr','pSub','pJM'].forEach(i=>{const el=document.getElementById(i); el.addEventListener('input',updWarn); el.addEventListener('change',updWarn);});
@@ -1603,14 +1626,14 @@ function showNutriNotif(sid){
 }
 document.getElementById('nt').addEventListener('click',e=>{ const mb=e.target.closest('[data-meal]'); if(mb){ const d=mb.closest('.row').nextElementSibling; const open=d.style.display==='block'; d.style.display=open?'none':'block'; mb.textContent=open?'▾':'▴'; return; } const sp=e.target.closest('[data-split]'); if(sp){ const d=document.getElementById('splitBody'); const open=d.style.display==='block'; d.style.display=open?'none':'block'; sp.textContent=open?'▾':'▴'; return; } if(e.target.id==='nt') document.getElementById('nt').classList.remove('show'); });
 function openLang(){
-  document.getElementById('modal').innerHTML=`<h2>${T('Langue')}</h2>
+  document.getElementById('modal').innerHTML=`<h2 style="padding-left:15px">${T('Langue')}</h2>
     <button class="opt" data-lang="fr">Français</button>
     <button class="opt" data-lang="en">English</button>
     <button class="txtclose" data-close="1">${T('Annuler')}</button>`;
   document.getElementById('ov').classList.add('show');
 }
 function setLang(l){ data.lang=l; save(); render(); openSettings(); }
-const TR={'Moyenne':'Average','Séances par semaine':'Sessions per week','Toutes les séances de la semaine sont validées ✓':'All sessions of the week are done ✓','Programme':'Program','Sous-programme':'Sub-program','Semaine':'Week','Régularité':'Consistency','Jours d’entraînement':'Training days','Séances par jour de la semaine':'Sessions per weekday','Jour le plus entraîné':'Most trained day','Séances par semaine':'Sessions per week','Exercice le plus exécuté':'Most performed exercise','séries':'sets','reps':'reps','Pas encore assez de semaines.':'Not enough weeks yet.','Aucune série validée pour l’instant.':'No validated set yet.','S’entraîner':'Training','Accueil':'Home','Effectuées aujourd’hui':'Completed today','Restantes aujourd’hui':'Remaining today','Séances restantes':'Remaining sessions','Toutes les séances du jour sont validées ✓':'All of today’s sessions are done ✓','Voir la semaine':'View the week','Aucune séance prévue aujourd’hui':'No session planned today','Mes infos':'My info','Charge de référence PR':'PR reference load','Préférences de l’app':'App preferences','Complément':'Complement','Serveur indisponible : mode local':'Server unavailable: local mode','Mode local':'Local mode','Renfo':'Strength','Aérobie':'Aerobic','Marche':'Walk','Natation':'Swimming','Profil':'Profile','Voulez-vous vous déconnecter ?':'Do you want to sign out?','Mot de passe':'Password','Compte':'Account','Se connecter':'Sign in','Se déconnecter':'Sign out','Connecté':'Signed in','Code envoyé à':'Code sent to','Code':'Code','Adresse e-mail':'E-mail address','Recevoir le code':'Send code','Valider':'Confirm','Retour':'Back','Déconnecté':'Signed out','Données synchronisées':'Data synced','Synchronisation impossible, sauvegarde locale conservée':'Sync failed, local copy kept','Cette semaine':'This week','Semaine proposée':'Proposed week','Appliquer':'Apply','Garder':'Keep','Semaine inchangée':'Week unchanged','retirée, budget hebdomadaire atteint':'removed, weekly budget reached','Séance de judo':'Judo session','Judo':'Judo','Allure de seuil : effort soutenu, juste sous le seuil lactique, phrases courtes possibles.':'Threshold pace: sustained effort, just below lactate threshold, short sentences possible.','Échauffement de 10 minutes à allure facile':'10-minute warm-up at easy pace','Bloc soutenu à allure de seuil, sans accélérer':'Sustained block at threshold pace, no surging','Retour au calme de 10 minutes':'10-minute cool-down','Montées rapides en côte pour la puissance et la force des jambes. Efforts courts, récupération complète.':'Short fast hill climbs for leg power and strength. Short efforts, full recovery.','Départ en bas de côte, buste légèrement incliné':'Start at the foot of the hill, torso slightly leaned forward','Montée rapide en gardant la cadence et une foulée courte':'Climb fast, keeping cadence and a short stride','Descente lente, retour au bas de la côte pour récupérer':'Walk or jog slowly back down to recover','Sortie longue à allure facile, pour l’endurance et l’économie de course. Durée croissante au fil des semaines.':'Long easy run for endurance and running economy. Duration grows over the weeks.','Départ très progressif, premiers kilomètres lents':'Very gradual start, first kilometres slow','Allure constante, hydratation et alimentation si la sortie dépasse 60 min':'Steady pace; hydrate and fuel if the run exceeds 60 min','Fin de sortie contrôlée, sans accélération':'Controlled finish, no surge','Footing court à allure facile, conversation possible. Il construit la base du volume hebdomadaire et favorise la récupération.':'Short easy run at a comfortable pace, conversation possible. It builds the weekly volume base and aids recovery.','Départ progressif, 5 minutes de marche ou de trot':'Gradual start, 5 minutes of walking or easy jogging','Allure stable, respiration maîtrisée, foulée relâchée':'Steady pace, controlled breathing, relaxed stride','Retour au calme avec étirements légers':'Cool-down with light stretching','Maintien d’une plaque serrée entre les doigts et le pouce, pour la force de préhension et l’endurance des avant-bras.':'Holding a plate pinched between fingers and thumb, for grip strength and forearm endurance.','Plaque saisie à deux mains, pincée à la verticale':'Plate pinched with both hands, held vertically','Maintien du poids, épaules basses':'Hold the weight, shoulders down','Relâchement contrôlé, sans lâcher la plaque':'Controlled release, plate kept pinched','Montée de la corde avec les bras et les jambes, pour les obstacles Spartan et la préhension.':'Rope climb with arms and legs, for Spartan obstacles and grip.','Corde saisie, jambes enroulées ou en appui':'Rope gripped, legs wrapped or pressing','Traction des bras et montée par les jambes':'Pull with the arms and climb with the legs','Descente contrôlée, mains serrées':'Controlled descent, hands tight','Suspension libre à la barre, bras tendus, pour la préhension et la santé des épaules.':'Free hang from the bar, arms straight, for grip strength and shoulder health.','Prise pronation, bras tendus, épaules actives':'Overhand grip, arms straight, shoulders active','Maintien le plus longtemps possible, sans balancement':'Hold as long as possible, no swinging','Relâchement contrôlé':'Controlled release','Pas de séance ce jour.':'No session this day.','+ Ajouter une séance':'+ Add a session','Toutes les séances de la semaine sont validées ✓':'All sessions of the week are validated ✓','Ajouter une séance':'Add a session','Modifier la séance':'Edit session','Retour':'Back','Rétablir la séance prévue':'Restore planned session','Rétablir la séance prévue':'Restore planned session','Durée (min)':'Duration (min)','RPE (1 à 10)':'RPE (1 to 10)','Dénivelé + (m)':'Elevation gain (m)','Distance (km)':'Distance (km)','Séance rapide (côtes, fractionné)':'Fast session (hills, intervals)','Enregistrer la course':'Save run','Course enregistrée':'Run saved','Unités de charge':'Load units','Séries créditées':'Sets credited','Répartition':'Split','Objectif semaine':'Week goal','Dernière séance prévue':'Last planned session','Il ne reste aucune autre séance cette semaine. Tu peux la replanifier à un autre jour.':'No other session left this week. You can reschedule it to another day.','Supprimer cette séance ?':'Delete this session?','La charge de cette séance sera réintégrée aux différentes autres séances restantes.':'Its load will be redistributed to the other remaining sessions.','Choisis le nouveau jour':'Choose the new day','Séance reportée':'Session moved','Séance supprimée':'Session deleted','Séance ajoutée':'Session added','Exercice ajouté':'Exercise added','Exercice retiré':'Exercise removed','Séance retirée':'Session removed','Séance personnalisée enregistrée':'Custom session saved','Séance validée':'Session validated','Séance remise en cours':'Session reopened','Semaine recalculée':'Week recalculated','Charges recalculées':'Loads recalculated','Profil enregistré':'Profile saved','Indique au moins une série':'Enter at least one set','Indique la durée et le RPE':'Enter duration and RPE','Max des séries':'Max sets','Séries remises à 0':'Sets reset to 0','Profil':'Profile','Sexe':'Sex','Homme':'Male','Femme':'Female','Âge':'Age','Taille (cm)':'Height (cm)','Poids (kg)':'Weight (kg)','Sport pratiqué':'Sport','Plan d’entraînement':'Training plan','Catégorie visée (kg)':'Target category (kg)','Maintien':'Maintenance','Prise de masse':'Weight gain','Sèche':'Cutting','Préparation judo':'Judo preparation','Préparation marathon':'Marathon preparation','Format Spartan':'Spartan format','Historique':'History','Total poussé :':'Total lifted:','Aucune série enregistrée pour l’instant.':'No sets recorded yet.','Indique le nombre de séries pour chaque exercice':'Enter the number of sets for each exercise','Indique les séries effectuées pour chaque exercice':'Enter the sets performed for each exercise','Ajouter des exercices':'Add exercises','Ajouter à la séance':'Add to session','Enregistrer la séance':'Save session','Nombre de séances effectuées':'Sessions completed','Séries à effectuer':'Sets to perform','Commentaire':'Comment','Retirer cet exercice':'Remove this exercise','Pas encore de description pour cet exercice.':'No description yet for this exercise.','Départ':'Start','Phase centrale':'Middle phase','Fin du mouvement':'End of movement','Énergie':'Energy','Besoin journalier':'Daily requirement','Protéines':'Protein','Glucides':'Carbohydrates','Lipides':'Fat','Repas conseillé':'Suggested meals','Matin':'Morning','Midi':'Lunch','Soir':'Evening','Collation':'Snack','Touche en dehors pour fermer':'Tap outside to close','Renseigne ton profil (Réglages › Personnel) pour voir tes besoins.':'Fill in your profile (Settings › Personal) to see your needs.','Saisis ton PR : les charges prévues sont recalculées en % selon les répétitions. Vide = charge de départ.':'Enter your PR: planned loads are recalculated as a % of it based on reps. Empty = starting load.','Maintien : option la plus stable pendant un bloc d’entraînement chargé.':'Maintenance: the most stable option during a heavy training block.','Sprint : 5 km, environ 20 obstacles.':'Sprint: 5 km, about 20 obstacles.','Super : 10 km, environ 25 obstacles.':'Super: 10 km, about 25 obstacles.','Beast : 21 km, environ 30 obstacles.':'Beast: 21 km, about 30 obstacles.','Ultra : 50 km, environ 60 obstacles.':'Ultra: 50 km, about 60 obstacles.','Choisis un format Spartan.':'Choose a Spartan format.','Pendant la préparation judo, un déficit doit rester encadré pour ne pas nuire à la force et à la récupération.':'During judo preparation, any deficit must stay supervised so it does not hurt strength and recovery.','Marathon : le volume hebdomadaire se pilote en kilomètres, avec une sortie longue par semaine. Hausse de volume limitée à environ 10 % par semaine.':'Marathon: weekly volume is managed in kilometres, with one long run per week. Volume increase limited to about 10% per week.','Ajouter':'Add','Course à pied':'Running','Entraînement judo':'Judo training','Séance crossfit':'Crossfit session','Séance personnalisée':'Custom session','Spartan Race':'Spartan Race','Judo':'Judo','Fitness':'Fitness','Préparation physique judo':'Judo physical preparation','Mode sombre':'Dark mode','Personnel':'Personal','Réglages':'Settings','Langue':'Language','Fermer':'Close','Annuler':'Cancel','Enregistrer':'Save','Ouvrir':'Open','Français':'Français','Valider':'Finish','Terminé':'Finished','Sledge pull':'Sledge pull','Plate core rotation':'Plate core rotation','Pompes':'Push-ups','Dips':'Dips','Développé incliné haltères':'Incline dumbbell press','Face pull':'Face pull','Tirage horizontal':'Seated row','Hip thrust':'Hip thrust','Goblet squat':'Goblet squat','Good morning':'Good morning','Soulevé de terre unilatéral':'Single-leg Romanian deadlift','Pont fessier':'Glute bridge','Dead bug':'Dead bug','Bird dog':'Bird dog','Mountain climbers':'Mountain climbers','Relevé de jambes suspendu':'Hanging leg raise','Suspension (dead hang)':'Dead hang','Farmer carry':'Farmer carry','Sandbag carry':'Sandbag carry','Bear crawl':'Bear crawl','Montée de corde':'Rope climb','Strides (accélérations)':'Strides','Kettlebell swing':'Kettlebell swing','Medicine ball slam':'Medicine ball slam','Sled push':'Sled push','Uchi-komi':'Uchi-komi','Randori':'Randori','Judo technique':'Judo technique','Élévation mollets':'Calf raises','Step-up':'Step-up','Fentes marchées':'Walking lunges','Montées de genoux':'High knees','Pas chassés':'Shuffles','Course en côte':'Hill sprints','Easy run':'Easy run','Threshold':'Threshold','Long run':'Long run','Préparation course (général)':'General running preparation','Distance visée':'Target distance','Semi-marathon':'Half marathon','Marathon':'Marathon'};
+const TR={'Ajouter une séance':'Add a session','Moyenne':'Average','Séances par semaine':'Sessions per week','Toutes les séances de la semaine sont validées ✓':'All sessions of the week are done ✓','Programme':'Program','Sous-programme':'Sub-program','Semaine':'Week','Régularité':'Consistency','Jours d’entraînement':'Training days','Séances par jour de la semaine':'Sessions per weekday','Jour le plus entraîné':'Most trained day','Séances par semaine':'Sessions per week','Exercice le plus exécuté':'Most performed exercise','séries':'sets','reps':'reps','Pas encore assez de semaines.':'Not enough weeks yet.','Aucune série validée pour l’instant.':'No validated set yet.','S’entraîner':'Training','Accueil':'Home','Effectuées aujourd’hui':'Completed today','Restantes aujourd’hui':'Remaining today','Séances restantes':'Remaining sessions','Séances restantes cette semaine':'Remaining sessions this week','Toutes les séances du jour sont validées ✓':'All of today’s sessions are done ✓','Voir la semaine':'View the week','Aucune séance prévue aujourd’hui':'No session planned today','Mes infos':'My info','Charge de référence PR':'PR reference load','Préférences de l’app':'App preferences','Complément':'Complement','Serveur indisponible : mode local':'Server unavailable: local mode','Mode local':'Local mode','Renfo':'Strength','Aérobie':'Aerobic','Marche':'Walk','Natation':'Swimming','Profil':'Profile','Voulez-vous vous déconnecter ?':'Do you want to sign out?','Mot de passe':'Password','Compte':'Account','Se connecter':'Sign in','Se déconnecter':'Sign out','Connecté':'Signed in','Code envoyé à':'Code sent to','Code':'Code','Adresse e-mail':'E-mail address','Recevoir le code':'Send code','Valider':'Confirm','Retour':'Back','Déconnecté':'Signed out','Données synchronisées':'Data synced','Synchronisation impossible, sauvegarde locale conservée':'Sync failed, local copy kept','Cette semaine':'This week','Semaine proposée':'Proposed week','Appliquer':'Apply','Garder':'Keep','Semaine inchangée':'Week unchanged','retirée, budget hebdomadaire atteint':'removed, weekly budget reached','Séance de judo':'Judo session','Judo':'Judo','Allure de seuil : effort soutenu, juste sous le seuil lactique, phrases courtes possibles.':'Threshold pace: sustained effort, just below lactate threshold, short sentences possible.','Échauffement de 10 minutes à allure facile':'10-minute warm-up at easy pace','Bloc soutenu à allure de seuil, sans accélérer':'Sustained block at threshold pace, no surging','Retour au calme de 10 minutes':'10-minute cool-down','Montées rapides en côte pour la puissance et la force des jambes. Efforts courts, récupération complète.':'Short fast hill climbs for leg power and strength. Short efforts, full recovery.','Départ en bas de côte, buste légèrement incliné':'Start at the foot of the hill, torso slightly leaned forward','Montée rapide en gardant la cadence et une foulée courte':'Climb fast, keeping cadence and a short stride','Descente lente, retour au bas de la côte pour récupérer':'Walk or jog slowly back down to recover','Sortie longue à allure facile, pour l’endurance et l’économie de course. Durée croissante au fil des semaines.':'Long easy run for endurance and running economy. Duration grows over the weeks.','Départ très progressif, premiers kilomètres lents':'Very gradual start, first kilometres slow','Allure constante, hydratation et alimentation si la sortie dépasse 60 min':'Steady pace; hydrate and fuel if the run exceeds 60 min','Fin de sortie contrôlée, sans accélération':'Controlled finish, no surge','Footing court à allure facile, conversation possible. Il construit la base du volume hebdomadaire et favorise la récupération.':'Short easy run at a comfortable pace, conversation possible. It builds the weekly volume base and aids recovery.','Départ progressif, 5 minutes de marche ou de trot':'Gradual start, 5 minutes of walking or easy jogging','Allure stable, respiration maîtrisée, foulée relâchée':'Steady pace, controlled breathing, relaxed stride','Retour au calme avec étirements légers':'Cool-down with light stretching','Maintien d’une plaque serrée entre les doigts et le pouce, pour la force de préhension et l’endurance des avant-bras.':'Holding a plate pinched between fingers and thumb, for grip strength and forearm endurance.','Plaque saisie à deux mains, pincée à la verticale':'Plate pinched with both hands, held vertically','Maintien du poids, épaules basses':'Hold the weight, shoulders down','Relâchement contrôlé, sans lâcher la plaque':'Controlled release, plate kept pinched','Montée de la corde avec les bras et les jambes, pour les obstacles Spartan et la préhension.':'Rope climb with arms and legs, for Spartan obstacles and grip.','Corde saisie, jambes enroulées ou en appui':'Rope gripped, legs wrapped or pressing','Traction des bras et montée par les jambes':'Pull with the arms and climb with the legs','Descente contrôlée, mains serrées':'Controlled descent, hands tight','Suspension libre à la barre, bras tendus, pour la préhension et la santé des épaules.':'Free hang from the bar, arms straight, for grip strength and shoulder health.','Prise pronation, bras tendus, épaules actives':'Overhand grip, arms straight, shoulders active','Maintien le plus longtemps possible, sans balancement':'Hold as long as possible, no swinging','Relâchement contrôlé':'Controlled release','Pas de séance ce jour.':'No session this day.','+ Ajouter une séance':'+ Add a session','Toutes les séances de la semaine sont validées ✓':'All sessions of the week are validated ✓','Ajouter une séance':'Add a session','Modifier la séance':'Edit session','Retour':'Back','Rétablir la séance prévue':'Restore planned session','Rétablir la séance prévue':'Restore planned session','Durée (min)':'Duration (min)','RPE (1 à 10)':'RPE (1 to 10)','Dénivelé + (m)':'Elevation gain (m)','Distance (km)':'Distance (km)','Séance rapide (côtes, fractionné)':'Fast session (hills, intervals)','Enregistrer la course':'Save run','Course enregistrée':'Run saved','Unités de charge':'Load units','Séries créditées':'Sets credited','Répartition':'Split','Objectif semaine':'Week goal','Dernière séance prévue':'Last planned session','Il ne reste aucune autre séance cette semaine. Tu peux la replanifier à un autre jour.':'No other session left this week. You can reschedule it to another day.','Supprimer cette séance ?':'Delete this session?','La charge de cette séance sera réintégrée aux différentes autres séances restantes.':'Its load will be redistributed to the other remaining sessions.','Choisis le nouveau jour':'Choose the new day','Séance reportée':'Session moved','Séance supprimée':'Session deleted','Séance ajoutée':'Session added','Exercice ajouté':'Exercise added','Exercice retiré':'Exercise removed','Séance retirée':'Session removed','Séance personnalisée enregistrée':'Custom session saved','Séance validée':'Session validated','Séance remise en cours':'Session reopened','Semaine recalculée':'Week recalculated','Charges recalculées':'Loads recalculated','Profil enregistré':'Profile saved','Indique au moins une série':'Enter at least one set','Indique la durée et le RPE':'Enter duration and RPE','Max des séries':'Max sets','Séries remises à 0':'Sets reset to 0','Profil':'Profile','Sexe':'Sex','Homme':'Male','Femme':'Female','Âge':'Age','Taille (cm)':'Height (cm)','Poids (kg)':'Weight (kg)','Sport pratiqué':'Sport','Plan d’entraînement':'Training plan','Catégorie visée (kg)':'Target category (kg)','Maintien':'Maintenance','Prise de masse':'Weight gain','Sèche':'Cutting','Préparation judo':'Judo preparation','Préparation marathon':'Marathon preparation','Format Spartan':'Spartan format','Historique':'History','Total poussé :':'Total lifted:','Aucune série enregistrée pour l’instant.':'No sets recorded yet.','Indique le nombre de séries pour chaque exercice':'Enter the number of sets for each exercise','Indique les séries effectuées pour chaque exercice':'Enter the sets performed for each exercise','Ajouter des exercices':'Add exercises','Ajouter à la séance':'Add to session','Enregistrer la séance':'Save session','Nombre de séances effectuées':'Sessions completed','Séries à effectuer':'Sets to perform','Commentaire':'Comment','Retirer cet exercice':'Remove this exercise','Pas encore de description pour cet exercice.':'No description yet for this exercise.','Départ':'Start','Phase centrale':'Middle phase','Fin du mouvement':'End of movement','Énergie':'Energy','Besoin journalier':'Daily requirement','Protéines':'Protein','Glucides':'Carbohydrates','Lipides':'Fat','Repas conseillé':'Suggested meals','Matin':'Morning','Midi':'Lunch','Soir':'Evening','Collation':'Snack','Touche en dehors pour fermer':'Tap outside to close','Renseigne ton profil (Réglages › Personnel) pour voir tes besoins.':'Fill in your profile (Settings › Personal) to see your needs.','Saisis ton PR : les charges prévues sont recalculées en % selon les répétitions. Vide = charge de départ.':'Enter your PR: planned loads are recalculated as a % of it based on reps. Empty = starting load.','Maintien : option la plus stable pendant un bloc d’entraînement chargé.':'Maintenance: the most stable option during a heavy training block.','Sprint : 5 km, environ 20 obstacles.':'Sprint: 5 km, about 20 obstacles.','Super : 10 km, environ 25 obstacles.':'Super: 10 km, about 25 obstacles.','Beast : 21 km, environ 30 obstacles.':'Beast: 21 km, about 30 obstacles.','Ultra : 50 km, environ 60 obstacles.':'Ultra: 50 km, about 60 obstacles.','Choisis un format Spartan.':'Choose a Spartan format.','Pendant la préparation judo, un déficit doit rester encadré pour ne pas nuire à la force et à la récupération.':'During judo preparation, any deficit must stay supervised so it does not hurt strength and recovery.','Marathon : le volume hebdomadaire se pilote en kilomètres, avec une sortie longue par semaine. Hausse de volume limitée à environ 10 % par semaine.':'Marathon: weekly volume is managed in kilometres, with one long run per week. Volume increase limited to about 10% per week.','Ajouter':'Add','Course à pied':'Running','Entraînement judo':'Judo training','Séance crossfit':'Crossfit session','Séance personnalisée':'Custom session','Spartan Race':'Spartan Race','Judo':'Judo','Fitness':'Fitness','Préparation physique judo':'Judo physical preparation','Mode sombre':'Dark mode','Personnel':'Personal','Réglages':'Settings','Langue':'Language','Fermer':'Close','Annuler':'Cancel','Enregistrer':'Save','Ouvrir':'Open','Français':'Français','Valider':'Finish','Terminé':'Finished','Sledge pull':'Sledge pull','Plate core rotation':'Plate core rotation','Pompes':'Push-ups','Dips':'Dips','Développé incliné haltères':'Incline dumbbell press','Face pull':'Face pull','Tirage horizontal':'Seated row','Hip thrust':'Hip thrust','Goblet squat':'Goblet squat','Good morning':'Good morning','Soulevé de terre unilatéral':'Single-leg Romanian deadlift','Pont fessier':'Glute bridge','Dead bug':'Dead bug','Bird dog':'Bird dog','Mountain climbers':'Mountain climbers','Relevé de jambes suspendu':'Hanging leg raise','Suspension (dead hang)':'Dead hang','Farmer carry':'Farmer carry','Sandbag carry':'Sandbag carry','Bear crawl':'Bear crawl','Montée de corde':'Rope climb','Strides (accélérations)':'Strides','Kettlebell swing':'Kettlebell swing','Medicine ball slam':'Medicine ball slam','Sled push':'Sled push','Uchi-komi':'Uchi-komi','Randori':'Randori','Judo technique':'Judo technique','Élévation mollets':'Calf raises','Step-up':'Step-up','Fentes marchées':'Walking lunges','Montées de genoux':'High knees','Pas chassés':'Shuffles','Course en côte':'Hill sprints','Easy run':'Easy run','Threshold':'Threshold','Long run':'Long run','Préparation course (général)':'General running preparation','Distance visée':'Target distance','Semi-marathon':'Half marathon','Marathon':'Marathon'};
 function translateDom(){
   if(!data||data.lang!=='en') return;
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); const nodes=[];
@@ -1621,41 +1644,53 @@ new MutationObserver(translateDom).observe(document.body,{childList:true,subtree
 
 function openHelp(){
   ntMode='form';
-  const H=t=>`<div style="margin:26px 0 10px;text-align:center"><span style="display:block;width:44px;height:2px;margin:0 auto 12px;border-radius:2px;background:var(--line)"></span><div style="font-family:Gilroy,Montserrat,sans-serif;font-weight:700;font-size:15px;letter-spacing:.02em;color:var(--accInk)">${t}</div></div>`;
-  const H2=t=>`<div style="font-weight:700;font-size:13px;margin:10px 0 4px;color:var(--mut)">${t}</div>`;
-  const P=t=>`<div style="font-size:13px;line-height:1.5;margin-bottom:6px">${t}</div>`;
-  const L=items=>`<ul style="margin:0 0 8px 18px;padding:0;font-size:13px;line-height:1.5">${items.map(i=>`<li style="margin-bottom:8px">${i}</li>`).join('')}</ul>`;
+  const H=t=>`<div style="margin:34px 0 14px;text-align:center"><span style="display:block;width:44px;height:2px;margin:0 auto 14px;border-radius:2px;background:var(--line)"></span><div style="font-family:Gilroy,Montserrat,sans-serif;font-weight:700;font-size:15px;letter-spacing:.02em;color:var(--accInk)">${t}</div></div>`;
+  const H2=t=>`<div style="font-weight:700;font-size:13px;margin:18px 0 8px;color:var(--mut)">${t}</div>`;
+  const P=t=>`<div style="font-size:13px;line-height:1.6;margin:0 0 14px">${t}</div>`;
+  const L=items=>`<ul style="margin:0 0 14px 18px;padding:0;font-size:13px;line-height:1.6">${items.map(i=>`<li style="margin-bottom:12px">${i}</li>`).join('')}</ul>`;
   document.getElementById('ntb').innerHTML=`<h3>Aide</h3>
   ${H('Vue d’ensemble')}
   ${P('L’application prépare ta semaine selon ton plan. Elle prévoit les séances, mesure ce que tu réalises, puis réajuste les séances restantes de la semaine pour approcher l’objectif hebdomadaire.')}
   ${L([
-   '<b>Plan</b> : tu choisis un programme (judo, course à pied, Spartan, remise en forme) dans les réglages.',
+   '<b>Plan</b> : tu choisis un programme (judo, course à pied, Spartan, remise en forme) dans le profil.',
    '<b>Semaine</b> : les séances prévues apparaissent dans le calendrier.',
    '<b>Validation</b> : tu saisis les séries réalisées, puis tu valides la séance. La notification nutritionnelle affiche la dépense estimée.',
    '<b>Recalcul</b> : il a lieu à la validation d’une séance, à l’ajout d’une séance ou d’un exercice, et à l’enregistrement du profil.'
   ])}
+  ${H('Accueil')}
+  ${P('La page Accueil s’ouvre après connexion. Elle résume la journée et la semaine.')}
+  ${L([
+   '<b>Programme</b> : le plan et le sous-programme en cours, sur une seule ligne.',
+   '<b>Séances restantes cette semaine</b> : les séances non validées, avec leur jour et leur numéro.',
+   '<b>Régularité</b> : « Jour le plus entraîné » compte les séances validées par jour de la semaine. « Séances par semaine » affiche une barre par semaine, de 0 à 7 : la semaine en cours est pleine, les précédentes sont en contour. La moyenne hebdomadaire figure à droite du titre.',
+   '<b>Exercice le plus exécuté</b> : l’exercice qui cumule le plus de séries validées depuis le début.',
+   '<b>S’entraîner</b> : ouvre le calendrier de la semaine.'
+  ])}
   ${H('Paramétrage')}
-  ${H2('Réglages généraux')}
+  ${H2('Réglages')}
   ${L([
    '<b>Mode sombre</b> : bascule l’affichage clair ou sombre.',
-   '<b>Langue</b> : français ou anglais, pour toute l’interface.'
+   '<b>Langue</b> : français ou anglais, pour toute l’interface.',
+   '<b>Aide</b> : ce guide.'
   ])}
   ${H2('Profil')}
   ${L([
-   '<b>Sexe, âge, taille, poids</b> : servent au calcul énergétique et au budget de charge (le poids intervient directement).',
-   '<b>Enregistrer</b> : met à jour le profil et recalcule la semaine. Voir la section suivante pour ce qui est proposé ou appliqué automatiquement.'
+   '<b>Mes infos</b> : sexe, âge, taille, poids. Ils servent au calcul énergétique et au budget de charge (le poids intervient directement). Enregistrer met à jour le profil et recalcule la semaine.',
+   '<b>Charge de référence PR</b> : saisis la charge, la durée ou la répétition de référence par exercice, rangée par catégorie.',
+   '<b>Historique</b> : le total poussé et les séries validées.',
+   '<b>Compte</b> : connexion ou déconnexion.'
   ])}
   ${H2('Objectif et plan')}
   ${L([
    '<b>Plan d’entraînement</b> : judo, course à pied, Spartan ou remise en forme.',
    '<b>Sous-programme</b> : précise le plan choisi (catégorie de poids en judo, distance en course, format en Spartan, objectif en remise en forme). Il adapte le volume et les efforts des séances.',
    '<b>Mode judo</b> : non compétitif ou compétitif. En compétitif, le judo suit un cycle de 4 semaines et un bloc « Conditionnement » s’ajoute à la semaine ; le budget de charge augmente légèrement.',
-   '<b>Objectif</b> (maintien, prise de masse, sèche) : visible pour le judo, masqué pour le Spartan et la course. Il module le budget de charge (prise de masse plus élevé, sèche plus bas).',
+   '<b>Objectif</b> (maintien, prise de masse, sèche) : visible pour le judo et la remise en forme, masqué pour le Spartan et la course. Il module le budget de charge (prise de masse plus élevé, sèche plus bas).',
    '<b>Séances judo par semaine</b> : choisit les jours réservés au judo.'
   ])}
   ${H2('Changer de programme ou de sous-programme')}
   ${L([
-   '<b>Changement de programme complet</b> (par exemple judo vers course) : la semaine est recalculée automatiquement, sans validation.',
+   '<b>Changement de programme complet</b> (par exemple discipline précise vers course à pied) : la semaine est recalculée automatiquement, sans validation.',
    '<b>Changement de sous-programme ou de réglage</b> (distance, catégorie, mode judo, objectif) : une fenêtre « Semaine proposée » liste les changements. <b>Appliquer</b> les accepte, <b>Garder</b> ne modifie rien.',
    'Le recalcul porte sur la semaine en cours et les semaines suivantes. Les semaines passées ne sont pas modifiées.'
   ])}
@@ -1665,36 +1700,37 @@ function openHelp(){
    'Une séance déjà terminée garde son jour. Une séance non commencée qui tombait sur un jour de judo est déplacée automatiquement vers le jour libre le plus proche.',
    'Dans le report d’une séance, les jours de judo ne sont pas proposés (sauf pour le judo lui-même).'
   ])}
-  ${H2('Charges de référence (PR)')}
-  ${L([
-   'Saisis la charge, la durée ou la répétition de référence par exercice, rangée par catégorie.'
-  ])}
   ${H('Organisation de la semaine')}
   ${H2('Budget de charge')}
   ${L([
-   'L’objectif hebdomadaire est un budget de charge, et non un nombre de séances. Il est calculé à partir de ton poids, de ton objectif et d’une semaine de référence (en judo : deux séances de judo, force et puissance).',
+   'L’objectif hebdomadaire est un budget de charge, et non un nombre de séances. Il est calculé à partir de ton poids, de ton objectif et d’une semaine de référence (en judo : une séance de judo par jour réservé, plus force et puissance).',
    'Chaque exercice produit une charge combinant la dépense énergétique, la charge soulevée, le cardio, la technicité et la fatigue.',
    'La barre affiche la charge consommée par rapport au budget. Les séances et exercices ajoutés en plus comptent dans la charge consommée : la barre peut dépasser 100 % et passe alors en doré.',
    'Une série validée compte au prorata. Une séance partiellement réalisée compte pour ce qui est fait ; le reste est réintégré dans la semaine si le budget le permet.'
+  ])}
+  ${H2('Règles de répartition')}
+  ${L([
+   'Au plus trois séances lourdes (force, puissance) par semaine, espacées d’au moins deux jours. Jamais trois séances d’affilée.',
+   'Le dimanche reste libre pour la course ou la marche ; les séances lourdes ne le prennent pas.',
+   'Un même exercice n’apparaît pas deux fois dans une séance. Les exercices tournent d’une semaine à l’autre pour casser la monotonie.',
+   'Chaque exercice a un plafond de séries (quatre au maximum en force pour les mouvements lourds). Avant de jouer sur les séries, la charge d’un exercice est ajustée entre ×0,85 et ×1,20.',
+   'Durée : ±50 % autour de la durée de référence (force 60 min, puissance et endurance 45 min). Le judo reste fixé à 90 min.',
+   'Repos entre séries : force 4 min, puissance 2,5 min, autres exercices 3 min.',
+   'Une semaine un peu plus légère est tolérée si l’écart avec l’objectif reste inférieur à 15–20 %.',
+   'Le calcul ne tient compte que de la semaine en cours : il n’y a ni report ni rattrapage d’une semaine sur l’autre. Un objectif non atteint reste incomplet.'
   ])}
   ${H2('Réduction des séances')}
   ${L([
    'Quand le budget est insuffisant, une séance restante n’est pas supprimée d’office : on retire d’abord les exercices non commencés (au moins 2 restent), puis on baisse les séries (au moins 2 par exercice).',
    'Une séance n’est retirée que si le judo a consommé la totalité du budget. Une séance commencée n’est jamais retirée.',
-   'Une séance restante trop petite (moins de 4 séries, sans distance, non commencée) est fusionnée dans une autre séance restante.'
+   'Une séance restante trop petite (moins de 2 exercices ou moins de 15 min) n’est pas créée : ses exercices sont fusionnés dans une autre séance restante.'
   ])}
   ${H2('Séance supprimée ou budget non atteint')}
   ${L([
    'Une séance de judo n’est pas modifiable : si tu la supprimes, ses exercices ne sont pas repris dans une autre séance de judo.',
    'La charge non couverte est reportée sur les séances annexes (force, puissance, endurance) en augmentant leurs séries, dans la limite de 10 séries par exercice.',
-   'S’il reste une charge que les séances annexes ne peuvent pas absorber, une séance « Extra » est créée, dont la durée est calculée pour couvrir le reliquat.',
+   'S’il reste une charge que les séances annexes ne peuvent pas absorber, une séance « Extra » est ajoutée : une course à pied, dont la distance couvre le reliquat à l’allure indiquée (6:00 /km par défaut, 15 km au maximum). La distance et l’allure s’affichent à la place des répétitions.',
    'Le but est que le budget total de la semaine corresponde au budget initial.'
-  ])}
-  ${H2('Règles de répartition')}
-  ${L([
-   'Les séances lourdes (force, puissance) sont espacées d’au moins deux jours.',
-   'Les exercices tournent d’une semaine à l’autre pour casser la monotonie.',
-   'Le calcul ne tient compte que de la semaine en cours : il n’y a ni report ni rattrapage d’une semaine sur l’autre. Un objectif non atteint reste incomplet.'
   ])}
   ${H2('Cycles')}
   ${L([
@@ -1718,10 +1754,9 @@ function openHelp(){
   ])}
   ${H('Utilisation de l’interface')}
   ${L([
-   '<b>Flèches ‹ ›</b> : semaine précédente ou suivante. « Cette semaine » revient à aujourd’hui.',
+   '<b>Barre du bas</b> : <b>Accueil</b> (maison), <b>Profil</b> (silhouette) et <b>Réglages</b> (engrenage).',
+   '<b>Flèches ‹ ›</b> dans le calendrier : semaine précédente ou suivante. « Cette semaine » revient à aujourd’hui.',
    '<b>Toucher un jour</b> de la barre : affiche ses séances.',
-   '<b>Coupe</b> (gauche) : historique des répétitions et des kilos. <b>Courbe</b> (droite) : charges de référence.',
-   '<b>Engrenage</b> (centre) : réglages. <b>?</b> : cette aide.',
    '<b>Toucher en dehors</b> de la notification de validation : elle se ferme. Toucher à l’intérieur ne la ferme pas.'
   ])}
   ${H('Gestion des actions')}
