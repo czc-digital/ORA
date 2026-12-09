@@ -539,14 +539,80 @@ const VARS={
   f4:[null,vx('f4',1,[['Endurance',1,1,0,0,'45 min · modérée']]),vx('f4',2,[['Natation',1,1,0,0,'30 min · modérée']])],
   f5:[null,vx('f5',1,[['Marche',1,1,0,0,'50 min · modérée']]),vx('f5',2,[['Endurance',1,1,0,0,'50 min · modérée']])]
 };
-function blockOf(w){ return ['hyp','force','pui','dec'][((wkOf(w)%4)+4)%4]; }
+function blockOf(w){ return ['hyp','force','dec'][((wkOf(w)%3)+3)%3]; }
+// Types de semaine (Spartan) : course = 3 courses, renfo = 2 courses + renforcement grip/force, dec = décharge (composition course, budget réduit)
+function modeOf(w){ return ['course','renfo','dec'][((wkOf(w)%3)+3)%3]; }
+const rfGrip=id=>({...ST('rf_'+id,'Renfo : grip et force',4,[['Dead hang',3,30,0],['Farmer carry',4,40,24],['Power clean',4,3,60],['Tractions lestées',3,6,10]]),kind:'force'});
+// Séances maison (poids du corps) : 4 types, 3 niveaux. Le niveau se calcule à partir du journal (data.ledger), sans saisie.
+function bestReps(name){ let m=0; (data.ledger||[]).forEach(r=>{ if(r.name===name && (r.reps||0)>m) m=r.reps; }); return m; }
+const HOME_LV=(v,a,b)=>v>=b?3:v>=a?2:1; // seuils : < a → niveau 1 ; a à b-1 → niveau 2 ; ≥ b → niveau 3
+function homeLevel(key){
+  if(key==='tir') return HOME_LV(bestReps('Tractions'),3,8);
+  if(key==='cond') return HOME_LV(bestReps('Pompes'),15,30);
+  if(key==='exp') return HOME_LV(bestReps('Squat'),20,40);
+  if(key==='mob') return HOME_LV(bestReps('Gainage'),30,60);
+  return 2;
+}
+const HOME_DEF={
+  tir:{name:'Tirage et préhension (maison)',kind:'force',lv:{
+    1:[['Dead hang',3,20,0],['Tractions négatives',4,4,0],['Rowing inversé',3,8,0],['Gainage',3,20,0]],
+    2:[['Dead hang',3,30,0],['Tractions',4,4,0],['Rowing inversé',3,10,0],['Gainage',3,30,0]],
+    3:[['Dead hang',3,40,0],['Tractions',5,8,0],['Rowing inversé',3,12,0],['Gainage',3,40,0]]}},
+  cond:{name:'Conditionnement (maison)',kind:'endurance',lv:{
+    1:[['Burpees',4,8,0],['Squat sauté',4,10,0],['Pompes',4,8,0],['Montées de genoux',4,30,0]],
+    2:[['Burpees',4,12,0],['Squat sauté',4,12,0],['Pompes',4,12,0],['Montées de genoux',4,30,0]],
+    3:[['Burpees',5,15,0],['Squat sauté',4,15,0],['Pompes',4,20,0],['Montées de genoux',4,40,0]]}},
+  exp:{name:'Explosivité (maison)',kind:'puissance',lv:{
+    1:[['Squat',3,10,0],['Squat sauté',3,6,0],['Fentes sautées',3,6,0]],
+    2:[['Squat sauté',4,8,0],['Drop jump',3,5,0],['Fentes sautées',3,8,0]],
+    3:[['Squat sauté',5,10,0],['Pistol squat',3,5,0],['Drop jump',4,6,0]]}},
+  mob:{name:'Mobilité et gainage (maison)',kind:'endurance',lv:{
+    1:[['Pont fessier',3,12,0],['Dead bug',3,10,0],['Gainage',3,20,0]],
+    2:[['Pont fessier',3,15,0],['Dead bug',3,12,0],['Gainage',3,40,0]],
+    3:[['Pistol squat',3,5,0],['Dead bug',3,12,0],['Gainage',3,60,0]]}}
+};
+// Home training : une seule séance, construite à partir de 3 variantes (A tirage, B conditionnement, C jambes/explosivité/mobilité).
+// Chaque variante a un poids par programme ; le choix est aléatoire au clic (Add), stable pour les semaines planifiées.
+const homeLevels=()=>({tir:homeLevel('tir'),cond:homeLevel('cond'),exp:homeLevel('exp'),mob:homeLevel('mob')});
+const HV_PULL=l=>l===1?['Tractions négatives',4,4,0]:l===2?['Tractions',4,4,0]:['Tractions',5,8,0];
+const HV_HANG=l=>['Dead hang',3,[20,30,40][l-1],0];
+const HV_ROW=l=>['Rowing inversé',3,[8,10,12][l-1],0];
+const HV_PLANK=l=>['Gainage',3,[20,30,60][l-1],0];
+const HV_PUSH=l=>['Pompes',4,[8,12,20][l-1],0];
+const HV_BURP=l=>['Burpees',4,[8,12,15][l-1],0];
+const HV_SQJ=l=>['Squat sauté',4,[10,12,15][l-1],0];
+const HV_KNEE=['Montées de genoux',4,30,0];
+const HV_SQ=l=>['Squat',3,[10,15,20][l-1],0];
+const HV_JUMP=l=>['Drop jump',l>=3?4:3,l>=2?6:5,0];
+const HV_LUNGE=['Fentes sautées',3,8,0];
+const HV_PIST=['Pistol squat',3,5,0];
+const HV_BRIDGE=['Pont fessier',3,12,0];
+const HV_DEAD=['Dead bug',3,10,0];
+const HV={
+  A:{name:'Tirage et préhension (maison)',kind:'force',w:{spartan:3,rf:2,judo:3,course:0},ex:lv=>[HV_PULL(lv.tir),HV_HANG(lv.tir),HV_ROW(lv.tir),HV_PLANK(lv.mob)]},
+  B:{name:'Circuit conditionnement (maison)',kind:'endurance',w:{spartan:2,rf:2,judo:0,course:3},ex:lv=>[HV_BURP(lv.cond),HV_PUSH(lv.cond),HV_KNEE,HV_SQJ(lv.cond)]},
+  C:{name:'Jambes, explosivité et mobilité (maison)',kind:'puissance',w:{spartan:2,rf:2,judo:2,course:2},ex:lv=>[HV_SQ(lv.exp),HV_JUMP(lv.exp),HV_LUNGE,lv.exp>=2?HV_PIST:HV_BRIDGE,HV_DEAD]}
+};
+function homeKey(orient,rnd,forced){
+  if(forced) return forced;
+  const ks=Object.keys(HV).filter(k=>(HV[k].w[orient]||0)>0);
+  const tot=ks.reduce((a,k)=>a+HV[k].w[orient],0); let r=rnd()*tot;
+  for(const k of ks){ r-=HV[k].w[orient]; if(r<0) return k; }
+  return ks[ks.length-1];
+}
+function homeSessFor(id,day,key){ return {...ST(id,HV[key].name,day,HV[key].ex(homeLevels())),kind:HV[key].kind,hv:key}; }
+
+function TPLW(w){ const T=TPL(), p=data.profile||{}; if(p.orient!=='spartan') return T; const id=p.spartan||'sprint', m=modeOf(w||W());
+  if(m==='renfo') return T.filter(s=>s.id!=='p6'&&s.id!=='pl_'+id).concat([homeSessFor('h_home',4,'A')]); // 2 courses : + grip/force, explosivité gardée
+  if(m==='dec') return T.filter(s=>s.id!=='p6'&&s.id!=='p2'&&s.id!=='pl_'+id&&s.id!=='ex_'+id).concat([homeSessFor('h_home',7,'C')]); // décharge : 2 courses, renfo léger
+  return T.filter(s=>s.id!=='p2'&&s.id!=='pl_'+id&&s.id!=='ex_'+id).concat([homeSessFor('h_home',7,'B')]); } // course : 3 courses, pas de force/puissance lourde
 function blockMod(e,b){
   if(b==='hyp') return {...e,sets:e.sets+1,reps:Math.max(e.reps,10)};
   if(b==='force') return {...e,reps:Math.min(e.reps,4)};
   if(b==='pui') return {...e,sets:Math.min(e.sets,5),reps:Math.min(e.reps,3)};
   return {...e,sets:Math.max(2,Math.round(e.sets*0.6))};
 }
-function phKm(w){ return [1.00,1.10,1.20,0.75][((wkOf(w)%4)+4)%4]; }
+function phKm(w){ return [1.00,1.10,0.75][((wkOf(w)%3)+3)%3]; }
 function isJudoS(s){ return s.id==='c'||/^c_\d+$/.test(s.id); }
 function jDays(){const P=data.profile||{}; if(!(P.orient==='judo'||!P.orient)) return []; return Array.isArray(P.judoDays)?P.judoDays:[5];}
 function condSess(days){
@@ -688,7 +754,7 @@ function wkOf(w){if(!w||!w.key) return 0; return Math.round((new Date(w.key+'T00
 function varIdx(w,id){return (w.variant&&w.variant[id]!==undefined)?w.variant[id]:((wkOf(w)%3)+3)%3}
 function relWeek(w){ const cur=fmt(wstart(0)); if(!w||!w.key) return 0; return w.key<cur?-1:(w.key>cur?1:0); }
 function freeDay(d){ const J=jDays(); if(!J.includes(d)) return d; for(let k=1;k<=6;k++){ const a=(d+k)%7, b=(d-k+7)%7; if(!J.includes(a)) return a; if(!J.includes(b)) return b; } return d; }
-function sessions(w,raw){const r=w.removed||{},ad=w.addons||{},mv=w.moved||{},dp=w.dropped||{},dd=w.doneDay||{};return [...TPL().filter(s=>!r[s.id]&&!dp[s.id]),...(w.extra||[]).map(x=>x.id==='cmp'?{...x,name:'Extra',exos:[{id:'cmp_0',name:'Course',sets:1,reps:1,kg:0,km:x.dur/6,min:x.dur,pace:CMP_PACE}]}:x)].map(s=>{const bank=BANK[s.id], vv=VARS[s.id], vi=varIdx(w,s.id); let base=(bank&&!s.log)?bank[vi]:(vv&&!s.log)?(vi===0?s.exos:vv[vi]):s.exos; if(!s.log&&!bank) base=base.map(e=>e.km?{...e,km:Math.round(e.km*phKm(w)*2)/2}:e); const PJ=data.profile||{}; if(!s.log&&bank&&(s.id==='a'||s.id==='b')&&(PJ.orient==='judo'||!PJ.orient)) base=balanceSess(s.id,{...s,exos:base},base,tgtLoad(s.id)); if(!s.log&&bank&&PJ.orient==='judo'&&PJ.jm==='comp') base=base.map(e=>blockMod(e,blockOf(w))); const rawDay=dd[s.id]!==undefined?dd[s.id]:(mv[s.id]!==undefined?mv[s.id]:s.day); const keepDay=raw||s.log||isJudoS(s)||w.done[s.id]||dd[s.id]!==undefined; return {...s,day:keepDay?rawDay:freeDay(rawDay),exos:applyTrim(w,s.id,dedupeEx([...base,...(ad[s.id]||[])]).map(e=>s.log?e:capEx({...e,kg:kgOf(e)})))}})}
+function sessions(w,raw){const r=w.removed||{},ad=w.addons||{},mv=w.moved||{},dp=w.dropped||{},dd=w.doneDay||{};return [...TPLW(w).filter(s=>!r[s.id]&&!dp[s.id]),...(w.extra||[]).map(x=>x.id==='cmp'?{...x,name:'Extra',exos:[{id:'cmp_0',name:'Course',sets:1,reps:1,kg:0,km:x.dur/6,min:x.dur,pace:CMP_PACE}]}:x)].map(s=>{const bank=BANK[s.id], vv=VARS[s.id], vi=varIdx(w,s.id); let base=(bank&&!s.log)?bank[vi]:(vv&&!s.log)?(vi===0?s.exos:vv[vi]):s.exos; if(!s.log&&!bank) base=base.map(e=>e.km?{...e,km:Math.round(e.km*phKm(w)*2)/2}:e); const PJ=data.profile||{}; if(!s.log&&bank&&(s.id==='a'||s.id==='b')&&(PJ.orient==='judo'||!PJ.orient)) base=balanceSess(s.id,{...s,exos:base},base,tgtLoad(s.id)); if(!s.log&&bank&&PJ.orient==='judo'&&PJ.jm==='comp') base=base.map(e=>blockMod(e,blockOf(w))); const rawDay=dd[s.id]!==undefined?dd[s.id]:(mv[s.id]!==undefined?mv[s.id]:s.day); const keepDay=raw||s.log||isJudoS(s)||w.done[s.id]||dd[s.id]!==undefined; return {...s,day:keepDay?rawDay:freeDay(rawDay),exos:applyTrim(w,s.id,dedupeEx([...base,...(ad[s.id]||[])]).map(e=>s.log?e:capEx({...e,kg:kgOf(e)})))}})}
 const MIN_EXOS=2, MIN_SETS=2, MIN_SESSION_SETS=4;
 function applyTrim(w,id,ex){ const tr=(w.trim||{})[id], mg=(w.merged||{})[id]||[]; if(!tr) return ex.concat(mg); return ex.filter(e=>tr[e.id]!==undefined).map(e=>({...e,sets:tr[e.id]})).concat(mg); }
 function findExo(id){for(const s of sessions(W())){const e=s.exos.find(x=>x.id===id);if(e)return{s,e}}}
@@ -892,10 +958,8 @@ function fitV2(){
   const vi=document.querySelector('#v2rail .twi[data-d="-1"] .vw')||document.querySelector('#v2rail .vw');
   const ch=document.querySelector('#homeWeekCard .wgrid');
   if(pr&&sp&&hm&&vi&&ch){
-    const hr=hm.getBoundingClientRect(), cb=ch.getBoundingClientRect().bottom, rt=vi.getBoundingClientRect().top, h=pr.getBoundingClientRect().height;
+    const hr=hm.getBoundingClientRect(), cb=ch.getBoundingClientRect().bottom-(parseFloat(ch.style.top)||0)+8 /* séparateur fixe : bas de la jauge à sa position de référence */, rt=vi.getBoundingClientRect().top, h=pr.getBoundingClientRect().height;
     const S=(cb+h+2*rt)/3, T=(cb+S)/2;
-    const pc=pr.getBoundingClientRect(), off=parseFloat(getComputedStyle(pr).top)||0;
-    pr.style.top=(off+(T-(pc.top+pc.height/2)))+'px';
     sp.style.top=(S-hr.top-0.5)+'px';
   } else if(pr&&sp&&hm){ const hr=hm.getBoundingClientRect(); const tgt=vi?vi.getBoundingClientRect().top:b.getBoundingClientRect().top; sp.style.top=((pr.getBoundingClientRect().bottom+tgt)/2-hr.top-0.5)+'px'; }
 }
@@ -939,10 +1003,10 @@ function renderHomeV2(){
   hv2={remHtml,st,topHtml};
   document.getElementById('main').innerHTML=`<div class="home v2">
     <h1 style="margin:33px 0 2px;position:relative;top:40px">${esc(dateTxt)}</h1>
-    <button class="hweek" id="homeWeek" style="margin:22px 0 -15px;position:relative;top:25px">${T('S’entraîner')}</button>
-    <div class="hcard hsect" id="homeWeekCard" style="background:none;border:none;border-radius:0;padding:0"><div class="hhead">${T('Cette semaine')}</div><div style="padding-top:24px">${weekCurveHtml(cw).replace('<div class="wgrid">','<div class="wgrid" style="position:relative;top:50px">')}</div><div id="v2prog" style="position:relative;top:50px;text-align:center;font-size:13px;color:var(--mut);margin-top:26px">${esc(piLbl)}</div></div>
+    <button class="hweek" id="homeWeek" style="margin:22px 0 -15px;position:relative;top:33.5px">${T('S’entraîner')}</button>
+    <div class="hcard hsect" id="homeWeekCard" style="background:none;border:none;border-radius:0;padding:0"><div class="hhead">${T('Cette semaine')}</div><div style="padding-top:24px"><div id="v2prog" style="position:relative;top:12px;text-align:center;font-size:13px;color:var(--mut)">${esc(piLbl)}</div>${weekCurveHtml(cw).replace('<div class="hsub" style="margin-top:2px;text-align:center;position:relative;top:19px">','<div class="hsub" style="margin-top:38px;text-align:center;position:relative;top:0">').replace('<div class="wgrid">','<div class="wgrid" style="position:relative;top:62px">')}</div></div>
     <div id="v2sep" style="position:absolute;left:50%;transform:translateX(-50%);width:40px;height:1px;background:var(--line)"></div>
-    <div class="v2body" style="position:relative;top:30px">
+    <div class="v2body" style="position:relative;top:20px">
       <div class="v2rail" id="v2rail"></div>
       <div class="v2panel"><div class="v2c" id="v2c"></div></div>
     </div>
@@ -970,7 +1034,7 @@ function renderHome(){
   const topHtml=tops.length?tops.map(t=>`<div class="hprogl"><span style="font-size:13px;font-weight:400;font-family:inherit;margin:0">${esc(T(t[0]))}</span><span class="muted">${t[1].km>0?((Math.round(t[1].km*10)/10).toLocaleString(loc(),{maximumFractionDigits:1}))+' km':t[1].sets+' '+T('séries')+' · '+t[1].reps+' '+T('reps')}</span></div>`).join(''):`<div class="muted">${T('Aucune série validée pour l’instant.')}</div>`;
   document.getElementById('main').innerHTML=`<div class="home">
     <h1 style="margin:33px 0 2px;position:relative;top:40px">${esc(dateTxt)}</h1>
-    <button class="hweek" id="homeWeek" style="margin:22px 0 -15px;position:relative;top:25px">${T('S’entraîner')}</button>
+    <button class="hweek" id="homeWeek" style="margin:22px 0 -15px;position:relative;top:33.5px">${T('S’entraîner')}</button>
     <div class="hcard hsect" id="homeWeekCard" style="display:flex;flex-direction:column;background:none;border:none;border-radius:0;padding:0"><div style="flex:1;display:flex;flex-direction:column;justify-content:center"><div class="hhead">${T('Cette semaine')}</div><div style="padding-top:24px">${weekCurveHtml(cw)}</div><div style="text-align:center;font-size:13px;color:var(--mut);margin-top:26px">${esc(piLbl)}</div></div><div style="flex:1;display:flex;flex-direction:column;justify-content:center;position:relative;top:-20px"><div class="hsub">${T('Séances restantes')}</div><div style="margin-top:12px">${remHtml}</div></div></div>
     <div class="hcard hsect" style="background:none">
       <div class="hhead"><span>${T('Régularité')}</span></div>
@@ -995,26 +1059,32 @@ function fitWeekCard(){
 }
 const VT={n:0,max:14,maxX:120,defs:null,dur:460};
 function vtDefs(){ if(!VT.defs){ const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('width','0'); s.setAttribute('height','0'); s.setAttribute('aria-hidden','true'); s.style.position='absolute'; VT.defs=document.createElementNS('http://www.w3.org/2000/svg','defs'); s.appendChild(VT.defs); document.body.appendChild(s); } return VT.defs; }
-function vtBlur(el,ax){ const ns='http://www.w3.org/2000/svg', id='vtb'+(++VT.n); const f=document.createElementNS(ns,'filter'); f.setAttribute('id',id); f.setAttribute('x','-5%'); f.setAttribute('y','-40%'); f.setAttribute('width','110%'); f.setAttribute('height','180%'); const g=document.createElementNS(ns,'feGaussianBlur'); g.setAttribute('stdDeviation','0 0'); f.appendChild(g); vtDefs().appendChild(f); el.style.filter=`url(#${id})`; return v=>g.setAttribute('stdDeviation',ax==='x'?`${v.toFixed(2)} 0`:`0 ${v.toFixed(2)}`); }
+function vtBlur(el,ax){ const ns='http://www.w3.org/2000/svg', id='vtb'+(++VT.n); const f=document.createElementNS(ns,'filter'); f.setAttribute('id',id); const big=ax==='xy'; f.setAttribute('x',big?'-15%':'-5%'); f.setAttribute('y',big?'-15%':'-40%'); f.setAttribute('width',big?'130%':'110%'); f.setAttribute('height',big?'130%':'180%'); const g=document.createElementNS(ns,'feGaussianBlur'); g.setAttribute('stdDeviation','0 0'); f.appendChild(g); vtDefs().appendChild(f); el.style.filter=`url(#${id})`; return v=>g.setAttribute('stdDeviation',ax==='xy'?`${v.toFixed(2)} ${v.toFixed(2)}`:ax==='x'?`${v.toFixed(2)} 0`:`0 ${v.toFixed(2)}`); }
 function vtGhost(el){ const r=el.getBoundingClientRect(), g=el.cloneNode(true); g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id')); g.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;box-sizing:border-box;pointer-events:none;z-index:40;background:var(--bg)`; document.body.appendChild(g); return g; }
 function vtGo(v){
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(view==='home'&&v==='week'&&!reduce){
     const hd=document.querySelector('header'), mn=document.getElementById('main');
     const outs=[hd,mn].map(el=>({el,g:vtGhost(el)}));
+    // le bouton Train reste à sa place : clone fixe au-dessus du glissement (la copie glissante est masquée)
+    let gBtn=null; const hb=mn.querySelector('.hweek');
+    if(hb){ const r=hb.getBoundingClientRect(), c=hb.cloneNode(true); c.removeAttribute('id'); c.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;box-sizing:border-box;pointer-events:none;z-index:41;transition:none;transform-origin:50% 50%`; document.body.appendChild(c); gBtn=c; c.style.overflow='hidden'; const sh=document.createElement('span'); sh.className='vtsheen'; sh.style.cssText='position:absolute;top:0;bottom:0;left:0;width:50%;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75) 50%,rgba(255,255,255,0));transform:translateX(-100%)'; c.appendChild(sh); const gb=outs[1].g.querySelector('.hweek'); if(gb) gb.style.visibility='hidden'; }
     view='week'; render();
     const items=[];
-    outs.forEach(o=>{ items.push({set:vtBlur(o.g,'x'),g:o.g,out:true}); });
-    [hd,mn].forEach(el=>{ items.push({set:vtBlur(el),el,out:false}); el.style.opacity='0'; });
-    const t0=performance.now();
+    items.push({set:()=>{},g:outs[0].g,out:true,head:true});
+    items.push({set:vtBlur(outs[1].g,'xy'),g:outs[1].g,out:true,blur:true});
+    [hd,mn].forEach(el=>{ items.push({set:()=>{},el,out:false}); el.style.opacity='0'; });
+    const t0=performance.now(), dS=VT.dur/0.7*1.2, dB=VT.dur/0.8; // accueil : 30 % plus lent ; bouton Train : 20 % plus lent
     const step=now=>{
-      const p=Math.min(1,(now-t0)/VT.dur), e=1-Math.pow(1-p,3);
+      const p=Math.min(1,(now-t0)/VT.dur), e=1-Math.pow(1-p,3), pS=Math.max(0,Math.min(1,(now-t0-150)/dS)), eS=1-Math.pow(1-pS,3), pB=Math.min(1,(now-t0)/dB);
       items.forEach(it=>{
-        if(it.out){ it.g.style.opacity=String(1-e); it.set(VT.maxX*e); }
+        if(it.out&&it.blur){ it.g.style.opacity=String(1-eS); it.set(30*eS); }
+        else if(it.out){ it.g.style.opacity=String(1-e); it.set(VT.maxX*e); }
         else { const q=Math.max(0,(p-0.5)/0.5), e2=1-Math.pow(1-q,3); it.el.style.opacity=String(e2); it.set(VT.max*(1-e2)); }
       });
-      if(p<1) requestAnimationFrame(step);
-      else { outs.forEach(o=>o.g.remove()); items.forEach(it=>{ if(!it.out){ it.el.style.opacity=''; it.el.style.filter=''; } }); }
+      if(gBtn){ const b2=Math.max(0,(pB-0.4)/0.6), k2=b2*b2*(3-2*b2); gBtn.style.opacity=String(1-k2); const sh=gBtn.querySelector('.vtsheen'); if(sh){ const q=Math.min(1,pB/0.8); sh.style.transform=`translateX(${(-100+300*q).toFixed(1)}%)`; } }
+      if(now-t0<Math.max(150+dS,dB)) requestAnimationFrame(step);
+      else { outs.forEach(o=>o.g.remove()); if(gBtn) gBtn.remove(); items.forEach(it=>{ if(!it.out){ it.el.style.opacity=''; it.el.style.filter=''; } }); }
     };
     requestAnimationFrame(step);
   } else { view=v; render(); }
@@ -1042,7 +1112,7 @@ function render(){
   const ALL=sessions(w).filter(s=>!s.log);
   const isPlan=s=>!s.extra||!!s.replaces||String(s.id).startsWith('spl_');
   const totP=ALL.filter(isPlan).reduce((a,s)=>a+planned(s),0);
-  const extraP=totP-TPL().reduce((a,s)=>a+planned(s),0);
+  const extraP=totP-TPLW(w).reduce((a,s)=>a+planned(s),0);
   const totD=ALL.reduce((a,s)=>a+doneSets(s,w),0)+sessions(w).filter(s=>s.log).reduce((a,s)=>a+bonusOf(s),0);
   const consumed=ALL.reduce((a,s)=>a+s.exos.reduce((b,e)=>b+exoLoad(s,e,Math.min(w.sets[e.id]||0,e.sets),s.exos.reduce((c,x)=>c+x.sets,0),(w.runs||{})[e.id]),0),0)+bonusLoadOf(w);
   const pct=budgetOf()?Math.round(consumed/budgetOf()*100):0;
@@ -1274,7 +1344,7 @@ function openInfo(id){
 const EXTRA={course:{name:'Course à pied',exos:[{name:'Course',sets:1,reps:1,kg:0}]},judo:{name:'Entraînement judo',exos:[{name:'Séance de judo',sets:1,reps:1,kg:0}]}};
 if(BANK.b) BANK.b.forEach(v=>v.push({id:'bj1',name:'Drop jump',sets:3,reps:5,kg:0})); // drop jump : pliométrie, toutes variantes Puissance judo
 const CROSSFIT={name:'Séance crossfit',exos:[{name:'Burpees',sets:3,reps:10,kg:0},{name:'Thrusters',sets:3,reps:10,kg:40},{name:'Box jumps',sets:3,reps:10,kg:0}]};
-function srcOf(k){if(EXTRA[k])return EXTRA[k];if(k==='crossfit')return CROSSFIT;const t=TEMPLATE.find(s=>s.id===k);return{name:t.name,exos:t.exos}}
+function srcOf(k){if(k==='home'){const key=homeKey((data.profile||{}).orient||'judo',Math.random);return{name:HV[key].name,kind:HV[key].kind,exos:HV[key].ex(homeLevels()).map(e=>({name:e[0],sets:e[1],reps:e[2],kg:e[3]}))};} if(EXTRA[k])return EXTRA[k];if(k==='crossfit')return CROSSFIT;const t=TEMPLATE.find(s=>s.id===k);return{name:t.name,exos:t.exos}}
 function openProfile(){
   document.getElementById('modal').innerHTML=`<h2 style="margin:0 0 18px">${T('Profil')}</h2>
     <div class="row" style="align-items:center"><span>${T('Profil')}</span><button class="ic" data-prof="per" aria-label="${T('Profil')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></button></div>
@@ -1311,6 +1381,7 @@ function renderMenu(){
     <button class="opt" data-opt="crossfit">${T('Séance crossfit')}</button>
     ${tplOpts}
     ${sm.revertible?`<button class="opt" data-revert="1">↶ ${T('Rétablir la séance prévue')}</button>`:''}
+    <button class="opt" data-opt="home">${T('Home training')}</button>
     <button class="opt" data-opt="perso">${T('Séance personnalisée')}</button>
     <button class="txtclose" data-close="1">${T('Annuler')}</button>${canDel?`<button class="back" data-delsess="1" style="color:#e5484d;margin-top:8px">${T('Supprimer la séance')}</button>`:''}`;
   document.getElementById('ov').classList.add('show');
@@ -1397,7 +1468,7 @@ function addSession(k){
     if(old){ uncredit(w,old); replaces=old.replaces; w.extra=w.extra.filter(x=>x.id!==sm.target); delete w.done[sm.target]; }
     else { replaces=sm.target; w.removed[sm.target]=true; }
   }
-  w.extra.push({id,name:src.name,day:sm.day,extra:true,log:false,replaces,times:1,base:src.exos,credits:{},exos:src.exos.map((e,i)=>({id:id+'_'+i,name:e.name,sets:e.sets,reps:e.reps,kg:e.kg}))});
+  w.extra.push({id,name:src.name,kind:src.kind,day:sm.day,extra:true,log:false,replaces,times:1,base:src.exos,credits:{},exos:src.exos.map((e,i)=>({id:id+'_'+i,name:e.name,sets:e.sets,reps:e.reps,kg:e.kg}))});
   const ns=w.extra[w.extra.length-1]; rebuild(w,ns);
   save(); closeOv(); render(); toast('Séance ajoutée');
 }
@@ -1552,14 +1623,15 @@ function balanceSess(id,s,exos,T){
   }
   return E;
 }
-function budgetOf(){
+function budgetOf(w){
   const p=data.profile||{}; const wt=p.w||70;
   const gF={prise:1.1,maintien:1,seche:0.9}[p.goal]||1;
   const sF=Math.pow(wt/70,0.75);
   let ref;
   if(p.orient==='judo'||!p.orient) ref=tgtRaw('a')+tgtRaw('b')+(Array.isArray(p.judoDays)&&p.judoDays.length?p.judoDays.length:1)*loadOf({name:'Judo',exos:TEMPLATE[2].exos})+(p.jm==='comp'?loadOf(condSess(Array.isArray(p.judoDays)?p.judoDays:[5])):0);
-  else ref=TPL().filter(x=>!isJudoS(x)).reduce((a,x)=>a+loadOf(x),0);
-  return ref*gF*sF;
+  else { const WW=w||W(), T=TPLW(WW); ref=sessions({...WW,dropped:{},removed:{}}).filter(x=>!isJudoS(x)&&T.some(t=>t.id===x.id)).reduce((a,x)=>a+loadOf(x),0); }
+  const dl=(blockOf(w||W())==='dec'&&(p.orient!=='spartan'))?0.75:1; // Spartan : la décharge est déjà dans la composition (km ×0,75)
+  return ref*gF*sF*dl;
 }
 // Allure de la séance complémentaire (la charge suppose 6 min/km, cf. exoLoad et sessDur)
 const CMP_PACE='6:00 /km', CMP_MAX_KM=15; // une complémentaire ne dépasse pas 15 km (90 min)
@@ -1571,7 +1643,7 @@ const maxDur=s=>1.5*(DUR_DEF[catOf(s)]||45);
 // Placement : toutes les combinaisons de jours, on garde la meilleure
 // pénalités : deux séances le même jour (1000), jours consécutifs (100), trois jours d'affilée (200), séance de force le dimanche (40)
 // bonus : sortie (course, marche) le dimanche, écart minimal entre séances
-function placeAll(items,fixed,startD){
+function placeAll(items,fixed,startD,prevLast,fixedRuns,maxRunD=6){
   const avail=[]; for(let d=startD; d<=6; d++) if(!fixed.includes(d)) avail.push(d);
   let best=null, bestSc=Infinity;
   const score=ch=>{
@@ -1585,9 +1657,10 @@ function placeAll(items,fixed,startD){
     sc+=0.1*ch.reduce((a,b)=>a+b,0);
     return sc;
   };
+  const runOk=(ch,i,d)=>{ if(!items[i].run) return true; if(d>maxRunD) return false; if(prevLast>-9 && d+7-prevLast<3) return false; if(fixedRuns.some(f=>Math.abs(f-d)<3)) return false; for(let j=0;j<i;j++) if(items[j].run && Math.abs(ch[j]-d)<3) return false; return true; };
   const rec=(i,ch)=>{
     if(i===items.length){ const sc=score(ch); if(sc<bestSc){ bestSc=sc; best=ch.slice(); } return; }
-    for(const d of avail){ if(ch.includes(d)) continue; ch.push(d); rec(i+1,ch); ch.pop(); }
+    for(const d of avail){ if(ch.includes(d)||!runOk(ch,i,d)) continue; ch.push(d); rec(i+1,ch); ch.pop(); }
   };
   if(items.length<=avail.length) rec(0,[]);
   return best;
@@ -1621,19 +1694,20 @@ const capEx=e=>{const vc=volCap(e); const m=Math.max(1,Math.min(vc.max,Math.floo
 const setMinOf=c=>c==='force'?4:c==='puissance'?2.5:3;
 const estMin=(exs,c)=>exs.reduce((a,e)=>a+(e.km?e.km*6:/^gainage$/i.test(e.name)?e.sets*(e.reps||1):e.sets*setMinOf(c)),0);
 // Plafond hebdomadaire de séances, judo compris (judo 3, ou 4 en compétition ; course 5 ; spartan 5 ; renforcement 4)
-const WEEK_CAP=()=>{const p=data.profile||{}; if(p.orient==='judo'||!p.orient) return p.jm==='comp'?4:3; if(p.orient==='course') return 5; if(p.orient==='spartan') return 5; if(p.orient==='rf') return 4; return 99;};
+const WEEK_CAP=(w)=>{const p=data.profile||{}; if(p.orient==='spartan') return modeOf(w||W())==='renfo'?7:6; if(p.orient==='judo'||!p.orient) return p.jm==='comp'?4:3; if(p.orient==='course') return 5; if(p.orient==='spartan') return 5; if(p.orient==='rf') return 4; return 99;};
 // Rang de priorité : 0 = retiré en premier (sorties faciles, marche), 1 = secondaire (pliométrie, agilité, préhension), 2 = cœur de programme
-const RANK=s=>/easy run|marche/i.test(s.name)?0:/pliom|agilit|pr[ée]hension/i.test(s.name)?1:2;
+const RANK=s=>/easy run|marche|mobilit/i.test(s.name)?0:/pliom|agilit|pr[ée]hension/i.test(s.name)?1:2;
+const isRunS=s=>s.id==='cmp'||(s.exos||[]).some(e=>e.km);
 function recalcWeek(w){
   if(relWeek(w)<0) return;
   const startD=relWeek(w)>0?0:todayIdx;
   const cmpOld=(w.extra||[]).find(x=>x.id==='cmp'); const cmpStarted=!!cmpOld&&(!!w.done.cmp||cmpOld.exos.some(e=>(w.sets[e.id]||0)>0));
-  w.extra=(w.extra||[]).filter(x=>(x.id!=='cmp'||cmpStarted)&&(!String(x.id).startsWith('spl_')||w.done[x.id]||x.exos.some(e=>(w.sets[e.id]||0)>0))); let cmpNew=null;
+  w.extra=(w.extra||[]).filter(x=>(x.id!=='cmp'||cmpStarted)&&(!String(x.id).startsWith('spl_')||w.done[x.id]||x.exos.some(e=>(w.sets[e.id]||0)>0))); let cmpNew=null, cmpCost=0;
   const prevDay=new Map(sessions(w).filter(s=>!s.log).map(s=>[s.id,s.day]));
   const addIds=new Set(Object.values(w.addons||{}).flat().map(x=>x.id));
   w.trim={}; w.merged={}; const pin=w.pinned||{}; const kd={}; sessions(w).filter(s=>w.done[s.id]).forEach(s=>{kd[s.id]=s.day}); w.moved={...kd}; w.dropped={};
   const all=sessions(w).filter(s=>!s.log);
-  const isTpl=s=>TPL().some(t=>t.id===s.id);
+  const isTpl=s=>TPLW(w).some(t=>t.id===s.id);
   const dn=(s,e)=>Math.min(w.sets[e.id]||0,e.sets);
   const tot0=s=>s.exos.reduce((a,e)=>a+e.sets,0);
   const actL=s=>s.exos.reduce((a,e)=>a+exoLoad(s,e,dn(s,e),tot0(s),(w.runs||{})[e.id]),0);
@@ -1646,10 +1720,10 @@ function recalcWeek(w){
   const need={force:plannedCnt.force-credit.force, puissance:plannedCnt.puissance-credit.puissance, endurance:plannedCnt.endurance-credit.endurance};
   const partLoad=s=>s.exos.reduce((a,e)=>a+exoLoad(s,e,dn(s,e),tot0(s)),0);
   const remLoad=(s,ex)=>ex.reduce((a,e)=>a+exoLoad({...s,exos:ex},e,Math.max(0,e.sets-dn(s,e)),tot0(s)),0);
-  let budRem=budgetOf()-bonusLoadOf(w)-all.filter(s=>isJudoS(s)||w.done[s.id]).reduce((a,s)=>a+(isJudoS(s)?loadOf(s):actL(s)),0)-all.filter(s=>!isJudoS(s)&&!w.done[s.id]&&isTpl(s)&&!s.log).reduce((a,s)=>a+partLoad(s),0);
+  let budRem=budgetOf(w)-bonusLoadOf(w)-all.filter(s=>isJudoS(s)||w.done[s.id]).reduce((a,s)=>a+(isJudoS(s)?loadOf(s):actL(s)),0)-all.filter(s=>!isJudoS(s)&&!w.done[s.id]&&isTpl(s)&&!s.log).reduce((a,s)=>a+partLoad(s),0);
   const okB=new Set();
   const due=s=>{ const L=(data.last||{})[s.id]; return L!==undefined&&(wkOf(w)-L)>=2; }; // rotation : pas réalisée depuis 2 semaines
-  const pendingT=all.filter(s=>isTpl(s)&&!isJudoS(s)&&!w.done[s.id]).sort((x,y)=>((due(y)?1:0)-(due(x)?1:0))||(prio[catOf(x)]-prio[catOf(y)])||(x.day-y.day));
+  const pendingT=all.filter(s=>isTpl(s)&&!isJudoS(s)&&!w.done[s.id]).sort((x,y)=>(((data.profile||{}).orient==='spartan')?((isRunS(y)?1:0)-(isRunS(x)?1:0)):0)||((due(y)?1:0)-(due(x)?1:0))||(prio[catOf(x)]-prio[catOf(y)])||(x.day-y.day));
   pendingT.forEach(s=>{
     const started=s.exos.some(e=>dn(s,e)>0);
     let exos=s.exos.filter(e=>!addIds.has(e.id)).map(e=>({...e}));
@@ -1688,8 +1762,8 @@ function recalcWeek(w){
     });
   }
   // plafond hebdomadaire : on retire les séances de plus faible priorité (puis les plus tardives de la semaine)
-  { const cap=WEEK_CAP(); let n=all.filter(s=>w.done[s.id]||!isTpl(s)||isJudoS(s)||okB.has(s.id)).length;
-    const drop=pendingT.filter(s=>okB.has(s.id)&&!s.exos.some(e=>dn(s,e)>0)).sort((a,b)=>((due(a)?1:0)-(due(b)?1:0))||(RANK(a)-RANK(b))||(b.day-a.day));
+  { const cap=WEEK_CAP(w); let n=all.filter(s=>w.done[s.id]||!isTpl(s)||isJudoS(s)||okB.has(s.id)).length;
+    const drop=pendingT.filter(s=>okB.has(s.id)&&!s.exos.some(e=>dn(s,e)>0)).sort((a,b)=>(((data.profile||{}).orient==='spartan')?((isRunS(a)?1:0)-(isRunS(b)?1:0)):0)||((due(a)?1:0)-(due(b)?1:0))||(RANK(a)-RANK(b))||(b.day-a.day));
     for(const s of drop){ if(n<=cap) break; okB.delete(s.id); n--; } }
   const keep=pendingT.filter(s=>{
     if(!okB.has(s.id)){ w.dropped[s.id]=true; return false; }
@@ -1717,7 +1791,7 @@ function recalcWeek(w){
     w.trim[best.sx.id][best.id]++; gapL-=best.inc;
   }
   // 1) reliquat réparti par série dans les séances non effectuées (ci-dessus) ; 2) à défaut, course planifiée
-  if(!cmpStarted && gapL>0.15*budgetOf()){
+  if(!cmpStarted && gapL>0.15*budgetOf(w)){
     // Séance complémentaire = course à allure fixe : on règle la distance (pas de 0,5 km) sur le reliquat de charge
     const exo=k=>({id:'cmp_0',name:'Course',sets:1,reps:1,kg:0,km:k,pace:CMP_PACE});
     const cc=k=>costOf({kind:'endurance',exos:[exo(k)]},[exo(k)]);
@@ -1725,7 +1799,7 @@ function recalcWeek(w){
     for(let k=0.5; k<=CMP_MAX_KM && cc(k)<=gapL+1e-6; k+=0.5) km=k;
     if(km>0){
       cmpNew={id:'cmp',name:'Extra',kind:'endurance',dur:Math.round(km*6),extra:true,log:false,replaces:null,times:1,credits:{},exos:[exo(km)]};
-      w.extra.push(cmpNew); gapL-=cc(km);
+      w.extra.push(cmpNew); cmpCost=cc(km); gapL-=cmpCost;
     }
   }
   w.gap=gapL; // reliquat restant après répartition et course : seul ce qui reste déclenche la fenêtre de manque à gagner
@@ -1755,13 +1829,18 @@ function recalcWeek(w){
     w.trim[s.id]=Object.fromEntries(cur.filter(e=>keepIds.has(e.id)).map(e=>[e.id,e.sets]));
   });
   // placement global : aucun jour consécutif si possible, dimanche libre pour les sorties
-  const items=[...unpinned.map(x=>({id:x.id,end:catOf(x)==='endurance',pref:prevDay.get(x.id)})), ...splIds.map(id=>({id,end:false})), ...(cmpNew?[{id:'cmp',end:true}]:[])];
+  const items=[...unpinned.map(x=>({id:x.id,end:catOf(x)==='endurance',pref:prevDay.get(x.id),run:isRunS(x),pri:/easy run|marche/i.test(x.name)?1:2})), ...splIds.map(id=>({id,end:false,run:false,pri:2})), ...(cmpNew?[{id:'cmp',end:true,run:true,pri:0}]:[])].sort((a,b)=>b.pri-a.pri);
   const itemIds=new Set(items.map(x=>x.id));
   const fixed=[...jDays(), ...sessions(w).filter(x=>!itemIds.has(x.id) && (w.done[x.id] || !isTpl(x))).map(x=>x.day)];
+  const prevLast=(()=>{ const d=new Date(w.key+'T00:00:00'); d.setDate(d.getDate()-7); const pk=fmt(d); const ss=sessions({done:{},sets:{},key:pk,...(data.weeks[pk]||{})}).filter(x=>isRunS(x)&&x.day!=null); return ss.length?Math.max(...ss.map(x=>x.day)):-99; })();
+  const fixedRuns=sessions(w).filter(x=>!itemIds.has(x.id)&&(w.done[x.id]||!isTpl(x))&&isRunS(x)).map(x=>x.day);
+  const mRunD=((data.profile||{}).orient==='spartan')?({course:6,renfo:5,dec:4})[modeOf(w)]:6; // Spartan : la semaine suivante doit pouvoir commencer par 3 courses (fin de semaine ≤ jeudi/vendredi en décharge)
   let list=items.slice(), sol=null;
-  while(list.length && !(sol=placeAll(list,fixed,startD))) list=list.slice(0,-1); // retire les blocs qui ne trouvent pas de place
+  while(list.length && !(sol=placeAll(list,fixed,startD,prevLast,fixedRuns,mRunD))) list=list.slice(0,-1); // retire les blocs qui ne trouvent pas de place
   if(sol) list.forEach((it,i)=>{ w.moved[it.id]=sol[i]; });
   items.slice(list.length).forEach(it=>{ if(it.id.startsWith('spl_')||it.id==='cmp') w.extra=w.extra.filter(x=>x.id!==it.id); });
+  if(items.slice(list.length).some(it=>it.id==='cmp')) w.gap=(w.gap||0)+cmpCost;
+  items.slice(list.length).forEach(it=>{ if(!it.id.startsWith('spl_')&&it.id!=='cmp') w.dropped[it.id]=true; });
 }
 function assignVariants(w){
   w.variant=w.variant||{};
@@ -1933,7 +2012,7 @@ function askDelete(id){
   const s=sessions(W()).find(x=>x.id===id); if(!s) return;
   document.getElementById('cfT').textContent='Supprimer cette séance ?';
   document.getElementById('cfM').textContent='La charge de cette séance sera réintégrée aux différentes autres séances restantes.';
-  const others=sessions(W()).filter(x=>!x.log && !W().done[x.id] && x.id!==id && TPL().some(t=>t.id===x.id));
+  const others=sessions(W()).filter(x=>!x.log && !W().done[x.id] && x.id!==id && TPLW(W()).some(t=>t.id===x.id));
   if(!others.length){
     document.getElementById('cfT').textContent='Dernière séance prévue';
     document.getElementById('cfM').textContent='Il ne reste aucune autre séance cette semaine. Tu peux la replanifier à un autre jour.';
@@ -1952,7 +2031,7 @@ function doDelete(id){
   if(!s0||w0.done[id]||s0.exos.some(e=>(w0.sets[e.id]||0)>0)) return;
   const w=W(); const all=sessions(w);
   const s=all.find(x=>x.id===id); if(!s) return;
-  const pend=isJudoS(s)?[]:all.filter(x=>!x.log && !w.done[x.id] && x.id!==id && !isJudoS(x) && TPL().some(t=>t.id===x.id)).sort((a,b)=>a.day-b.day); const tgt=pend[0];
+  const pend=isJudoS(s)?[]:all.filter(x=>!x.log && !w.done[x.id] && x.id!==id && !isJudoS(x) && TPLW(W()).some(t=>t.id===x.id)).sort((a,b)=>a.day-b.day); const tgt=pend[0];
   w.removed=w.removed||{}; w.removed[id]=true;
   if(tgt){
     w.addons=w.addons||{};
