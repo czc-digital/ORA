@@ -86,6 +86,9 @@ h1,h2,h3,.lbl,.sumh span,.hbox h2,.stickyh h2{font-family:Outfit,sans-serif;font
 .sum .bar div{height:100%;background:var(--voltBg)}
 .sum .warn{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 10px;margin-top:8px}
 .sum .bar{cursor:pointer}
+.sumrow{display:flex;align-items:center;gap:10px;width:100%}
+.sumrow .sumh{width:auto;flex:none;white-space:nowrap}
+.sumrow .bar{flex:1;min-width:0;margin:0}
 .sum.withs{height:85px;box-sizing:border-box;padding-bottom:5px;display:flex;flex-direction:column;justify-content:center;margin-bottom:0}
 .sum.withs.open{height:auto;display:block;margin-bottom:12px}
 .sh[data-times] .slogo{cursor:pointer}
@@ -127,6 +130,7 @@ h1,h2,h3,.lbl,.sumh span,.hbox h2,.stickyh h2{font-family:Outfit,sans-serif;font
 .bottom button{background:none;border:none;color:var(--mut);width:44px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:999px}
 .bottom button:active{color:var(--txt)}
 .bottom{transition:width .3s cubic-bezier(.3,.7,.2,1)}
+.bottom.hlow{bottom:calc(-18px + env(safe-area-inset-bottom,0px))}
 .bottom button#timer{width:0;opacity:0;overflow:hidden;padding:0;transition:width .3s cubic-bezier(.3,.7,.2,1),opacity .2s ease .08s}
 .bottom.wk-on{width:259px}
 .bottom.wk-on button#timer{width:44px;opacity:1}
@@ -330,14 +334,14 @@ textarea{width:100%;min-height:80px;background:var(--bg);color:var(--txt);border
 .v2body{display:flex;align-items:stretch;margin-top:14px;min-height:0}
 .v2rail{width:30%;flex:0 0 30%;position:relative;overflow:visible}
 .v2rail .tws{height:100%;overflow:visible}
-.v2rail .twi.sel .vw{transform:translateX(12px);transition:transform .2s ease}
+.v2rail .twi.sel .vw{transform:none;transition:transform .2s ease}
 .v2rail .twi{left:24px;color:var(--mut);font-weight:400;font-size:0}
 .v2rail .vw{position:relative;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--mut)}
 .v2rail .twi.sel .vw{border-color:var(--volt);color:var(--volt)}
 .v2rail .vl{position:absolute;left:50px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:11px;font-weight:600;color:var(--txt);opacity:0;pointer-events:none}
 .v2rail .twi.sel .vl{opacity:1}
 .v2panel{position:relative;width:60%;margin-left:auto;min-height:0}
-.v2rail,.v2panel{top:15px}
+.v2rail,.v2panel{top:35px}
 .v2c{position:absolute;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;justify-content:center;overflow:auto}
 .v2w{margin:auto 0;width:100%}
 .tml{font-size:13px;color:#A5F84B;text-align:center;margin:14px 0 4px}
@@ -746,10 +750,40 @@ function donutSvg(cats){
   const order=[['force','Force','#A5F84B'],['puissance','Puissance','#E4FBB8'],['endurance','Endurance','#6E9E3A'],['judo','Judo','#8a8a8f'],['autres','Autres','#4a4a50']];
   const tot=order.reduce((a,o)=>a+(cats[o[0]]||0),0);
   if(!tot) return `<div class="muted">${T('Aucune séance validée pour l’instant.')}</div>`;
-  const R=64, C=2*Math.PI*R, GAP=5; let off=0, arcs='';
-  order.forEach(o=>{ const v=cats[o[0]]||0; if(!v) return; const seg=C*v/tot; const len=Math.max(0.01,seg-GAP); arcs+=`<circle r="${R}" cx="80" cy="80" fill="none" stroke="${o[2]}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off-GAP/2).toFixed(2)}" transform="rotate(-90 80 80)"/>`; off+=seg; });
+  const RO=64, PAD=2.5;
+  const vals=order.filter(o=>cats[o[0]]).map(o=>({c:o[2],s:cats[o[0]]/tot}));
+  const fits=(placed,it,x,y)=>Math.hypot(x,y)+it.r+PAD<=RO+1e-9 && !placed.some(p=>Math.hypot(p.x-x,p.y-y)<p.r+it.r+PAD-1e-6);
+  const tryPack=(F,tries)=>{
+    const items=vals.map(v=>({c:v.c,r:RO*Math.sqrt(F*v.s)})).sort((a,b)=>b.r-a.r);
+    let seed=7; const rnd=()=>{ seed=(seed+0x6D2B79F5)|0; let t=Math.imul(seed^(seed>>>15),1|seed); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; };
+    for(let t=0;t<tries;t++){
+      const placed=[]; let ok=true;
+      for(let i=0;i<items.length&&ok;i++){
+        const it=items[i];
+        if(i===0){ const a=rnd()*2*Math.PI, rad=t>0?rnd()*Math.max(0,RO-it.r-PAD):0, x=rad*Math.cos(a), y=rad*Math.sin(a); if(!fits(placed,it,x,y)){ok=false;break;} placed.push({...it,x,y}); continue; }
+        const cands=[];
+        placed.forEach(q=>{ for(let dg=0;dg<360;dg+=4){ const th=dg*Math.PI/180, d=q.r+it.r+PAD; cands.push([q.x+d*Math.cos(th), q.y+d*Math.sin(th)]); } });
+        for(let dg=0;dg<360;dg+=4){ const th=dg*Math.PI/180, rr=RO-it.r-PAD; cands.push([rr*Math.cos(th), rr*Math.sin(th)]); }
+        let best=null;
+        cands.forEach(([x,y])=>{ if(fits(placed,it,x,y)){ const dist=Math.hypot(x,y); if(!best||dist<best.dist) best={x,y,dist}; } });
+        if(!best){ok=false;break;}
+        placed.push({...it,x:best.x,y:best.y});
+      }
+      if(ok) return placed;
+    }
+    return null;
+  };
+  let lo=0.05, hi=0.9, result=tryPack(0.05,400)||[];
+  for(let k=0;k<12;k++){ const mid=(lo+hi)/2, r=tryPack(mid,120); if(r){ result=r; lo=mid; } else hi=mid; }
+  if(result.length){
+    const minX=Math.min(...result.map(p=>p.x-p.r)), maxX=Math.max(...result.map(p=>p.x+p.r));
+    const minY=Math.min(...result.map(p=>p.y-p.r)), maxY=Math.max(...result.map(p=>p.y+p.r));
+    const dx=-(minX+maxX)/2, dy=-(minY+maxY)/2;
+    if(result.every(p=>Math.hypot(p.x+dx,p.y+dy)+p.r+PAD<=RO+1e-9)) result.forEach(p=>{p.x+=dx; p.y+=dy;});
+  }
+  const bubbles=result.map(p=>`<circle cx="${(80+p.x).toFixed(2)}" cy="${(80+p.y).toFixed(2)}" r="${p.r.toFixed(2)}" fill="${p.c}"/>`).join('');
   const legend=order.filter(o=>cats[o[0]]).map(o=>`<div class="dn-it"><i style="background:${o[2]}"></i><span>${T(o[1])}</span><b>${cats[o[0]]}</b><small>${Math.round(100*cats[o[0]]/tot)}%</small></div>`).join('');
-  return `<div class="dn"><svg class="dn-svg" viewBox="0 0 160 160" role="img"><circle r="${R}" cx="80" cy="80" fill="none" stroke="var(--card)" stroke-width="10"/>${arcs}<text x="80" y="82" text-anchor="middle" font-size="30" font-weight="700" fill="currentColor" style="font-family:Outfit,sans-serif">${tot}</text><text x="80" y="100" text-anchor="middle" font-size="10" fill="#8a8a8f">${T('Séances')}</text></svg><div class="dn-legend">${legend}</div></div>`;
+  return `<div class="dn"><svg class="dn-svg" viewBox="0 0 160 160" role="img">${bubbles}</svg><div class="dn-legend">${legend}</div></div>`;
 }
 function setReg(i){
   regIdx=Math.max(0,Math.min(2,i));
@@ -819,7 +853,7 @@ function weekCurveHtml(cw){
   const tb=(v,l)=>`<div class="wg"><div class="wg-v">${v}</div><div class="wg-l">${l}</div></div>`;
   const left=tb(fmtN(done.kcal), T('kcal dépensées'));
   const right=`<div class="wg-col">${tb(fmtN(done.kg), T('kg soulevés'))}${tb(fmtK(done.km), T('km parcourus'))}</div>`;
-  return `<div class="hsub" style="margin-top:2px">${LG('Complétion de la semaine','Week completion')}</div><div class="wgrid">${left}<div class="dn" style="padding:0">${svg}</div>${right}</div>`;
+  return `<div class="hsub" style="margin-top:2px;text-align:center;position:relative;top:19px">${LG('Complétion de la semaine','Week completion')}</div><div class="wgrid">${left}<div class="dn" style="padding:0">${svg}</div>${right}</div>`;
 }
 const HOME_V2=true;
 let homeView=0, hv2=null;
@@ -856,7 +890,14 @@ function fitV2(){
   if(over>0) b.style.height=Math.max(120,b.offsetHeight-over)+'px';
   const pr=document.getElementById('v2prog'), sp=document.getElementById('v2sep'), hm=document.querySelector('.home.v2');
   const vi=document.querySelector('#v2rail .twi[data-d="-1"] .vw')||document.querySelector('#v2rail .vw');
-  if(pr&&sp&&hm){ const hr=hm.getBoundingClientRect(); const tgt=vi?vi.getBoundingClientRect().top:b.getBoundingClientRect().top; sp.style.top=((pr.getBoundingClientRect().bottom+tgt)/2-hr.top-0.5)+'px'; }
+  const ch=document.querySelector('#homeWeekCard .wgrid');
+  if(pr&&sp&&hm&&vi&&ch){
+    const hr=hm.getBoundingClientRect(), cb=ch.getBoundingClientRect().bottom, rt=vi.getBoundingClientRect().top, h=pr.getBoundingClientRect().height;
+    const S=(cb+h+2*rt)/3, T=(cb+S)/2;
+    const pc=pr.getBoundingClientRect(), off=parseFloat(getComputedStyle(pr).top)||0;
+    pr.style.top=(off+(T-(pc.top+pc.height/2)))+'px';
+    sp.style.top=(S-hr.top-0.5)+'px';
+  } else if(pr&&sp&&hm){ const hr=hm.getBoundingClientRect(); const tgt=vi?vi.getBoundingClientRect().top:b.getBoundingClientRect().top; sp.style.top=((pr.getBoundingClientRect().bottom+tgt)/2-hr.top-0.5)+'px'; }
 }
 function missPRList(){
   const P=data.prs||{};
@@ -897,7 +938,7 @@ function renderHomeV2(){
   const topHtml=tops.length?tops.map(t=>`<div class="hprogl"><span style="font-size:13px;font-weight:400;font-family:inherit;margin:0">${esc(T(t[0]))}</span><span class="muted">${t[1].km>0?((Math.round(t[1].km*10)/10).toLocaleString(loc(),{maximumFractionDigits:1}))+' km':t[1].sets+' '+T('séries')+' · '+t[1].reps+' '+T('reps')}</span></div>`).join(''):`<div class="muted">${T('Aucune série validée pour l’instant.')}</div>`;
   hv2={remHtml,st,topHtml};
   document.getElementById('main').innerHTML=`<div class="home v2">
-    <h1 style="margin:33px 0 2px;position:relative;top:30px">${esc(dateTxt)}</h1>
+    <h1 style="margin:33px 0 2px;position:relative;top:40px">${esc(dateTxt)}</h1>
     <button class="hweek" id="homeWeek" style="margin:22px 0 -15px;position:relative;top:25px">${T('S’entraîner')}</button>
     <div class="hcard hsect" id="homeWeekCard" style="background:none;border:none;border-radius:0;padding:0"><div class="hhead">${T('Cette semaine')}</div><div style="padding-top:24px">${weekCurveHtml(cw).replace('<div class="wgrid">','<div class="wgrid" style="position:relative;top:50px">')}</div><div id="v2prog" style="position:relative;top:50px;text-align:center;font-size:13px;color:var(--mut);margin-top:26px">${esc(piLbl)}</div></div>
     <div id="v2sep" style="position:absolute;left:50%;transform:translateX(-50%);width:40px;height:1px;background:var(--line)"></div>
@@ -928,7 +969,7 @@ function renderHome(){
   const tops=histAgg().slice().sort((x,y)=>y[1].sets-x[1].sets).slice(0,3);
   const topHtml=tops.length?tops.map(t=>`<div class="hprogl"><span style="font-size:13px;font-weight:400;font-family:inherit;margin:0">${esc(T(t[0]))}</span><span class="muted">${t[1].km>0?((Math.round(t[1].km*10)/10).toLocaleString(loc(),{maximumFractionDigits:1}))+' km':t[1].sets+' '+T('séries')+' · '+t[1].reps+' '+T('reps')}</span></div>`).join(''):`<div class="muted">${T('Aucune série validée pour l’instant.')}</div>`;
   document.getElementById('main').innerHTML=`<div class="home">
-    <h1 style="margin:33px 0 2px;position:relative;top:30px">${esc(dateTxt)}</h1>
+    <h1 style="margin:33px 0 2px;position:relative;top:40px">${esc(dateTxt)}</h1>
     <button class="hweek" id="homeWeek" style="margin:22px 0 -15px;position:relative;top:25px">${T('S’entraîner')}</button>
     <div class="hcard hsect" id="homeWeekCard" style="display:flex;flex-direction:column;background:none;border:none;border-radius:0;padding:0"><div style="flex:1;display:flex;flex-direction:column;justify-content:center"><div class="hhead">${T('Cette semaine')}</div><div style="padding-top:24px">${weekCurveHtml(cw)}</div><div style="text-align:center;font-size:13px;color:var(--mut);margin-top:26px">${esc(piLbl)}</div></div><div style="flex:1;display:flex;flex-direction:column;justify-content:center;position:relative;top:-20px"><div class="hsub">${T('Séances restantes')}</div><div style="margin-top:12px">${remHtml}</div></div></div>
     <div class="hcard hsect" style="background:none">
@@ -952,9 +993,9 @@ function fitWeekCard(){
   const top=el.getBoundingClientRect().top+window.scrollY;
   el.style.minHeight=Math.max(320, window.innerHeight-top-12)+'px';
 }
-const VT={n:0,max:14,defs:null,dur:460};
+const VT={n:0,max:14,maxX:120,defs:null,dur:460};
 function vtDefs(){ if(!VT.defs){ const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('width','0'); s.setAttribute('height','0'); s.setAttribute('aria-hidden','true'); s.style.position='absolute'; VT.defs=document.createElementNS('http://www.w3.org/2000/svg','defs'); s.appendChild(VT.defs); document.body.appendChild(s); } return VT.defs; }
-function vtBlur(el){ const ns='http://www.w3.org/2000/svg', id='vtb'+(++VT.n); const f=document.createElementNS(ns,'filter'); f.setAttribute('id',id); f.setAttribute('x','-5%'); f.setAttribute('y','-40%'); f.setAttribute('width','110%'); f.setAttribute('height','180%'); const g=document.createElementNS(ns,'feGaussianBlur'); g.setAttribute('stdDeviation','0 0'); f.appendChild(g); vtDefs().appendChild(f); el.style.filter=`url(#${id})`; return v=>g.setAttribute('stdDeviation',`0 ${v.toFixed(2)}`); }
+function vtBlur(el,ax){ const ns='http://www.w3.org/2000/svg', id='vtb'+(++VT.n); const f=document.createElementNS(ns,'filter'); f.setAttribute('id',id); f.setAttribute('x','-5%'); f.setAttribute('y','-40%'); f.setAttribute('width','110%'); f.setAttribute('height','180%'); const g=document.createElementNS(ns,'feGaussianBlur'); g.setAttribute('stdDeviation','0 0'); f.appendChild(g); vtDefs().appendChild(f); el.style.filter=`url(#${id})`; return v=>g.setAttribute('stdDeviation',ax==='x'?`${v.toFixed(2)} 0`:`0 ${v.toFixed(2)}`); }
 function vtGhost(el){ const r=el.getBoundingClientRect(), g=el.cloneNode(true); g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id')); g.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;box-sizing:border-box;pointer-events:none;z-index:40;background:var(--bg)`; document.body.appendChild(g); return g; }
 function vtGo(v){
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -963,14 +1004,14 @@ function vtGo(v){
     const outs=[hd,mn].map(el=>({el,g:vtGhost(el)}));
     view='week'; render();
     const items=[];
-    outs.forEach(o=>{ items.push({set:vtBlur(o.g),g:o.g,out:true}); });
+    outs.forEach(o=>{ items.push({set:vtBlur(o.g,'x'),g:o.g,out:true}); });
     [hd,mn].forEach(el=>{ items.push({set:vtBlur(el),el,out:false}); el.style.opacity='0'; });
     const t0=performance.now();
     const step=now=>{
       const p=Math.min(1,(now-t0)/VT.dur), e=1-Math.pow(1-p,3);
       items.forEach(it=>{
-        if(it.out){ it.g.style.opacity=String(1-e); it.set(VT.max*e); }
-        else { it.el.style.opacity=String(e); it.set(VT.max*(1-e)); }
+        if(it.out){ it.g.style.opacity=String(1-e); it.set(VT.maxX*e); }
+        else { const q=Math.max(0,(p-0.5)/0.5), e2=1-Math.pow(1-q,3); it.el.style.opacity=String(e2); it.set(VT.max*(1-e2)); }
       });
       if(p<1) requestAnimationFrame(step);
       else { outs.forEach(o=>o.g.remove()); items.forEach(it=>{ if(!it.out){ it.el.style.opacity=''; it.el.style.filter=''; } }); }
@@ -979,7 +1020,7 @@ function vtGo(v){
   } else { view=v; render(); }
 }
 function render(){
-  const bar=document.querySelector('nav.bottom'); if(bar) bar.classList.toggle('wk-on', view==='week');
+  const bar=document.querySelector('nav.bottom'); if(bar){ bar.classList.toggle('wk-on', view==='week'); bar.classList.toggle('hlow', view==='home'); }
   if(view==='home'){renderHome();return;}
   document.querySelector('header').style.display='';
   const w=W(), ws=wstart(offset), we=new Date(ws); we.setDate(ws.getDate()+6);
@@ -1021,8 +1062,7 @@ function render(){
   const hasS=sessions(w).some(s=>s.day===selDay&&(!jDays().includes(selDay)||isJudoS(s)));
   document.getElementById('main').innerHTML=`
     <div class="sum ${hasS?'withs':''} ${sumOpen?'open':''}">
-      <div class="sumh"><span>${T('Objectif hebdomadaire')}</span><b>${pct}%</b></div>
-      <div class="bar" data-sumtoggle="1" role="button" aria-expanded="${sumOpen}" title="${T('Détail des séries')}"><div class="${pct>100?'over':''}" style="width:${Math.min(pct,100)}%"></div></div>
+      <div class="sumrow"><div class="sumh"><span>${T('Objectif hebdomadaire')}</span><b>${pct}%</b></div><div class="bar" data-sumtoggle="1" role="button" aria-expanded="${sumOpen}" title="${T('Détail des séries')}"><div class="${pct>100?'over':''}" style="width:${Math.min(pct,100)}%"></div></div></div>
       ${sumOpen?`<div class="sumd"><div class="muted" style="margin-bottom:6px"><b>${totD}/${totP}</b> ${LG('séries validées','sets validated')}${extraP?` · ${LG('plan','plan')} ${extraP>0?'+':''}${extraP} ${LG('séries','sets')}`:''}</div>`:''}
       ${sumOpen?`${ALL.flatMap(s=>s.exos.map(e=>{const d=Math.min(w.sets[e.id]||0,e.sets); const dots=Array.from({length:e.sets},(_,i)=>`<i class="dot ${i<d?'on':''}"></i>`).join(''); return `<div class="row"><span>${esc(s.name)} · ${esc(e.name)}</span><span class="dots">${dots}</span></div>`})).join('')}`:''}
       ${sumOpen?warn+'</div>':''}
@@ -2096,6 +2136,13 @@ function mkWheel(host,o){
 const TMR={t:60,m:1,s:0,reps:0,pause:0};
 function fmtMMSS(v){ return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0'); }
 function fmtMMSSHtml(v){ return '<span class="tmm">'+String(Math.floor(v/60)).padStart(2,'0')+'</span><span class="tcol">:</span><span class="tss">'+String(v%60).padStart(2,'0')+'</span>'; }
+function alignTmb(){
+  const b=document.getElementById('tmBack'), t=document.getElementById('tmP'); if(!b||!t) return;
+  b.style.bottom='';
+  const r=b.getBoundingClientRect(), tp=t.getBoundingClientRect();
+  const cur=r.top+r.height/2, want=(tp.bottom+innerHeight)/2;
+  b.style.bottom=(parseFloat(getComputedStyle(b).bottom)-(want-cur))+'px';
+}
 function openTimer(animate){
   if(document.getElementById('tmr')) return;
   const en=data.lang==='en';
@@ -2106,6 +2153,7 @@ function openTimer(animate){
     +'<div class="tml">'+(en?'Rest between starts (s)':'Pause entre chaque départ (s)')+'</div><div id="tmP"></div></div></div>'
     +'<button type="button" class="tmb" id="tmBack" aria-label="'+(en?'Minimise':'Réduire')+'">'+'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="url(#tmgG)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="tmgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#97F53A"/><stop offset=".6" stop-color="#B5FA66"/><stop offset="1" stop-color="#DFFEA7"/></linearGradient></defs><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M10 2h4"/><path d="M12 2v3"/></svg>'+'</button>';
   document.body.appendChild(ov);
+  setTimeout(alignTmb,500);
   mkWheel(document.getElementById('tmM'),{N:60,item:96,K:3,vert:true,v0:TMR.m,fmt:v=>'<span class="tmm">'+String(v).padStart(2,'0')+'</span>',html:true,onChange:v=>{TMR.m=v;TMR.t=TMR.m*60+TMR.s;}});
   mkWheel(document.getElementById('tmS'),{N:60,item:96,K:3,vert:true,v0:TMR.s,fmt:v=>'<span class="tss">'+String(v).padStart(2,'0')+'</span>',html:true,onChange:v=>{TMR.s=v;TMR.t=TMR.m*60+TMR.s;}});
   let pauseWheel=null;
