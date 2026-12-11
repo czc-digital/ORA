@@ -492,7 +492,11 @@ html[data-accent=glass] .close::before,html[data-accent=glass] .mini::before,htm
 
 .ppbtns{display:flex;gap:8px;margin-top:14px}
 .ppbtns button{flex:1}
-.ppfl .pft,.ppfl .pfback{color:#fff!important}
+.ppfl .pft{color:#fff!important}
+.ppfl .pfback{color:#8e8e96!important;font-weight:400!important;bottom:calc(max(18px,env(safe-area-inset-bottom,0px)) - 15px)!important}
+.pfslide{position:absolute;left:25.5%;right:25.5%;bottom:calc(max(18px,env(safe-area-inset-bottom,0px)) + 46px);height:36px;box-sizing:border-box;border-radius:999px;background:rgba(20,20,22,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);z-index:2;touch-action:none;user-select:none;-webkit-user-select:none}.pfknob{position:absolute;top:0;left:0;width:30%;touch-action:none;height:100%;box-sizing:border-box;border:1.5px solid #fff;border-radius:999px;background:transparent;display:flex;align-items:center;justify-content:center;color:#fff;font:700 13px Outfit,sans-serif;cursor:grab;transition:transform .25s ease}.pfknob.drag{transition:none;cursor:grabbing}
+.ppfl .pft,.ppfl .pfback,.ppfl .pfinfo,.ppfl .pfin-n,.ppfl .pfin-d,.ppk .pplab,.ppk .ppn,.ppk .ppd{text-shadow:none!important}
+.ppfl .pfback{font-size:13px!important}
 </style>
 </head>
 <body>
@@ -1990,7 +1994,7 @@ function recalcWeek(w){
       const occ=new Set(all.map(s=>s.day)), jd=jDays();
       let gd=null; for(let d=startD; d<7; d++){ if(!occ.has(d)&&!jd.includes(d)){gd=d;break;} }
       if(gd===null) return;
-      const gs={id:'gap_'+c, name:'Rattrapage '+c, kind:c, day:gd, extra:true, log:false, times:1, cat:{[c]:1}, credits:{}, exos:tpl.exos.map((e,i)=>({...e,id:'gap_'+c+'_'+i})), gap:true};
+      const gs={id:'gap_'+c, name:({force:'Force',puissance:'Puissance',endurance:'Endurance'})[c]||c, kind:c, day:gd, extra:true, log:false, times:1, cat:{[c]:1}, credits:{}, exos:tpl.exos.map((e,i)=>({...e,id:'gap_'+c+'_'+i})), gap:true};
       while(estMin(gs.exos,c)>maxDur(gs) && gs.exos.some(e=>e.sets>MIN_SETS)){ gs.exos.sort((a,b)=>b.sets-a.sets); gs.exos[0].sets--; }
       w.extra.push(gs);
     });
@@ -2798,13 +2802,19 @@ function progPick(){
     const o=P[k][0], G=groupsFor(o,k);
     f.className='ppfl ppfull'+(G.length>1?' pfmulti':'');
     const art=P[k][3].replace('<svg viewBox','<svg preserveAspectRatio="xMidYMid slice" viewBox');
-    f.innerHTML='<div class="pfa">'+art+'</div><div class="pfwrap"><div class="pfgrp">'+G.map((g,gi)=>'<div class="pfcol" data-g="'+gi+'">'+Array.from({length:g.opts.length*2},(_,j)=>'<button type="button" class="pfc" data-j="'+j+'">'+subLbl(g.opts[j%g.opts.length])+'</button>').join('')+'</div>').join('')+'</div><div class="pfinfo" id="pfInfo"></div><div class="pft">'+P[k][1]+'</div><button type="button" class="pfback">'+TX('Retour')+'</button></div>';
+    f.innerHTML='<div class="pfa">'+art+'</div><div class="pfwrap"><div class="pfgrp">'+G.map((g,gi)=>'<div class="pfcol" data-g="'+gi+'">'+Array.from({length:g.opts.length*2},(_,j)=>'<button type="button" class="pfc" data-j="'+j+'">'+subLbl(g.opts[j%g.opts.length])+'</button>').join('')+'</div>').join('')+'</div><div class="pfinfo" id="pfInfo"></div><div class="pft">'+P[k][1]+'</div><button type="button" class="pfback">'+TX('Retour')+'</button><div class="pfslide"><div class="pfknob">Train</div></div></div>';
     f.querySelector('.pfback').addEventListener('click',e=>{ e.stopPropagation(); f.remove(); flashing=false; });
     const stages=Array.from(f.querySelectorAll('.pfcol')).map((el,gi)=>{
       const g=G[gi], sn=g.opts.length;
       const cur=Math.max(0,g.opts.findIndex(x=>x[0]===g.cur));
       return {el,g,fac:FAC[gi],SM:sn*2,SH:sn,cards:Array.from(el.querySelectorAll('.pfc')),q:cur,anim:null,drag:null};
     });
+    const sl=f.querySelector('.pfslide'), kn=f.querySelector('.pfknob'); let sdr=null, maxX=0;
+    kn.addEventListener('pointerdown',e=>{ e.stopPropagation(); maxX=sl.clientWidth-kn.offsetWidth; sdr={x:e.clientX,cur:0}; kn.classList.add('drag'); kn.setPointerCapture(e.pointerId); });
+    kn.addEventListener('pointermove',e=>{ if(!sdr) return; sdr.cur=Math.max(0,Math.min(maxX,e.clientX-sdr.x)); kn.style.transform='translateX('+sdr.cur+'px)'; });
+    const slReset=()=>{ sdr=null; kn.classList.remove('drag'); kn.style.transform='translateX(0)'; };
+    kn.addEventListener('pointercancel',slReset);
+    kn.addEventListener('pointerup',()=>{ if(!sdr) return; const ok=sdr.cur>=maxX*0.95; sdr=null; kn.classList.remove('drag'); if(ok){ kn.style.transform='translateX('+maxX+'px)'; applyAll(o,stages); } else kn.style.transform='translateX(0)'; });
     const dashes=[]; for(let i=0;i<stages.length-1;i++){ const d=document.createElement('div'); d.className='pfdash'; f.querySelector('.pfwrap').appendChild(d); dashes.push(d); }
     const placeDashes=()=>{ if(!dashes.length) return; const pos=stages.map(S=>{ const c=S.el.offsetLeft+S.el.offsetWidth/2; const lab=S.cards.find(x=>x.classList.contains('on'))?.querySelector('.pfn,.pfd'); const hw=lab?lab.offsetWidth*S.fac/2:0; return {c,hw}; }); const yc=f.querySelector('.pfgrp').clientHeight/2; dashes.forEach((d,i)=>{ const r=pos[i].c+pos[i].hw, l=pos[i+1].c-pos[i+1].hw; const mid=(r+l)/2; d.style.left=(mid-6).toFixed(1)+'px'; d.style.top=(yc-0.4).toFixed(1)+'px'; }); };
     stages.forEach(S=>{ S.after=placeDashes; });
@@ -3392,7 +3402,7 @@ async function pushRemote(){
   try{
     const {error}=await sb.from('app_data').upsert({user_id:sbUser.id,data:data,updated_at:new Date().toISOString()});
     if(error) throw error;
-  }catch(e){ toast(T('Synchronisation impossible, sauvegarde locale conservée')); }
+  }catch(e){ /* sauvegarde locale conservée, sans toast */ }
 }
 async function pullRemote(){
   if(!sb||!sbUser) return;
@@ -3402,7 +3412,7 @@ async function pullRemote(){
     if(row&&row.data&&Object.keys(row.data).length){
       data=row.data; try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
       data.weeks=data.weeks||{}; data.notes=data.notes||{};
-      render(); toast(T('Données synchronisées'));
+      render();
     } else { await pushRemote(); }
   }catch(e){ toast(T('Synchronisation impossible, sauvegarde locale conservée')); }
 }
@@ -3442,7 +3452,7 @@ function showLock(){
 }
 async function serverUp(){ const c=new AbortController(); const t=setTimeout(()=>c.abort(),4000); try{ await fetch(SB_URL+'/auth/v1/health',{signal:c.signal}); return true; }catch(e){ return false; } finally{ clearTimeout(t); } }
 document.getElementById('lkLogin').onclick=async()=>{
-  if(window.sbOffline){ document.getElementById('lock').classList.remove('show'); toast(T('Mode local')); return; }
+  if(window.sbOffline){ document.getElementById('lock').classList.remove('show'); return; }
   const em=document.getElementById('lkEmail').value.trim(), pw=document.getElementById('lkPwd').value;
   if(!em||!pw) return;
   const err=await sbSignIn(em,pw);
