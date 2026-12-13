@@ -10,7 +10,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>(function(){var p=function(e){e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,p,{passive:false})});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener('dblclick',p,{passive:false});})();</script>
 <title>ORA</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@100;400;600;700&family=Nunito+Sans:wght@400&family=Montserrat:wght@800&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
@@ -832,7 +833,7 @@ function homeStats(){
   const perDay=[0,0,0,0,0,0,0], days=new Set(), perWeek=[], cats={};
   keys.forEach(k=>{
     const w=data.weeks[k]; let n=0;
-    try{ sessions(w).filter(s=>!s.log&&w.done&&w.done[s.id]).forEach(s=>{ n++; const c=isJudoS(s)?'judo':(catOf(s)||'autres'); cats[c]=(cats[c]||0)+1; if(s.day>=0&&s.day<7){perDay[s.day]++; days.add(k+'|'+s.day);} }); }catch(e){}
+    try{ sessions(w).filter(s=>w.done&&w.done[s.id]).forEach(s=>{ n++; const c=isJudoS(s)?'judo':(catOf(s)||'autres'); cats[c]=(cats[c]||0)+1; if(s.day>=0&&s.day<7){perDay[s.day]++; days.add(k+'|'+s.day);} }); }catch(e){}
     perWeek.push({k,n});
   });
   const avg=perWeek.length?perWeek.reduce((a,p)=>a+p.n,0)/perWeek.length:0;
@@ -1176,7 +1177,8 @@ function render(){
   // Réévaluation de la semaine
   const ALL=sessions(w).filter(s=>!s.log);
   const isPlan=s=>!s.extra||!!s.replaces||String(s.id).startsWith('spl_');
-  const totP=ALL.filter(isPlan).reduce((a,s)=>a+planned(s),0);
+  const addIds=new Set(Object.values(w.addons||{}).flat().map(x=>x.id));
+  const totP=ALL.filter(isPlan).reduce((a,s)=>a+planned({...s,exos:s.exos.filter(e=>!addIds.has(e.id))}),0);
   const extraP=totP-TPLW(w).reduce((a,s)=>a+planned(s),0);
   const totD=ALL.reduce((a,s)=>a+doneSets(s,w),0)+sessions(w).filter(s=>s.log).reduce((a,s)=>a+bonusOf(s),0);
   const consumed=ALL.reduce((a,s)=>a+s.exos.reduce((b,e)=>b+exoLoad(s,e,Math.min(w.sets[e.id]||0,e.sets),s.exos.reduce((c,x)=>c+x.sets,0),(w.runs||{})[e.id]),0),0)+bonusLoadOf(w);
@@ -2324,7 +2326,8 @@ function doDelete(id,mode='split'){
 function weekPct(w){
   const ALL=sessions(w).filter(s=>!s.log);
   const isPlan=s=>!s.extra||!!s.replaces||String(s.id).startsWith('spl_');
-  const totP=ALL.filter(isPlan).reduce((a,s)=>a+planned(s),0);
+  const addIds=new Set(Object.values(w.addons||{}).flat().map(x=>x.id));
+  const totP=ALL.filter(isPlan).reduce((a,s)=>a+planned({...s,exos:s.exos.filter(e=>!addIds.has(e.id))}),0);
   const totD=ALL.reduce((a,s)=>a+doneSets(s,w),0)+sessions(w).filter(s=>s.log).reduce((a,s)=>a+bonusOf(s),0);
   return {totP,totD,pct:totP?Math.round(totD/totP*100):0};
 }
