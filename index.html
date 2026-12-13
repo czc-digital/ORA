@@ -130,7 +130,7 @@ h1,h2,h3,.lbl,.sumh span,.hbox h2,.stickyh h2{font-family:Outfit,sans-serif;font
 .switch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
 .switch[aria-checked=true]{background:var(--voltBg)}
 .switch[aria-checked=true]::after{transform:translateX(22px)}
-.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(2px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-evenly;gap:0;width:203px;box-sizing:border-box;padding:6px 10px;background:transparent;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:none;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.08);z-index:6}
+.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(2px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-evenly;gap:0;width:203px;box-sizing:border-box;padding:6px 10px;background:transparent;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px) url(#ca);border:none;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.08);z-index:6}
 .bottom button{background:none;border:none;color:var(--mut);width:44px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:999px}
 .bottom button:active{color:var(--txt)}
 .bottom{transition:width .3s cubic-bezier(.3,.7,.2,1)}
@@ -204,7 +204,7 @@ h1,h2,h3,.lbl,.sumh span,.hbox h2,.stickyh h2{font-family:Outfit,sans-serif;font
 .hli.hrowl{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:6px 0;min-height:30px}
 .hli.hrowl .muted{font-size:12px;color:#8a8a8f}
 .hrow{display:flex;gap:12px;margin-bottom:4px}
-.ov{position:fixed;inset:0;background:transparent;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;z-index:10}
+.ov{position:fixed;inset:0;background:transparent;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px) url(#ca);display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;z-index:10}
 .ov.show{display:flex}
 .lock{position:fixed;inset:0;background:#FFFDF7;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 16px 40px;z-index:40}
 .lock.show{display:flex}
@@ -228,28 +228,28 @@ input,select,textarea{font-size:16px}
 .cf{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:12;padding:16px}
 .cf.show{display:flex}
 .cf .box{background:var(--card);border-radius:16px;padding:18px;width:min(88vw,340px)}
-.nt{position:fixed;inset:0;background:transparent;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;z-index:13;padding:16px}
+.nt{position:fixed;inset:0;background:transparent;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px) url(#ca);display:none;align-items:center;justify-content:center;z-index:13;padding:16px}
 .nt.show{display:flex}
-.nt .box{border-radius:16px;padding:18px;width:min(90vw,360px);font-size:14px;max-height:86vh;overflow-y:auto;scrollbar-width:none;background:linear-gradient(rgba(255,254,250,.3),rgba(255,254,250,.3)),linear-gradient(rgba(255,254,250,.55),rgba(255,254,250,.55));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .nt .box{background:#141416}}
-:root[data-theme=dark] .nt .box{background:#141416}
+.nt .box{border-radius:16px;padding:18px;width:min(90vw,360px);font-size:14px;max-height:86vh;overflow-y:auto;scrollbar-width:none;background:linear-gradient(rgba(255,254,250,.9),rgba(255,254,250,.9));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .nt .box{background:rgba(20,20,22,.9)}}
+:root[data-theme=dark] .nt .box{background:rgba(20,20,22,.9)}
 .nt h3{margin:0 0 8px;font-size:16px}
 .warn2{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 10px;margin-top:10px;font-size:13px;line-height:1.4}
 #pWarnWrap{text-align:left;margin:0}
-.pinfo{display:inline-flex;align-items:center;justify-content:center;width:22.4px;height:22.4px;border-radius:50%;border:1.5px solid var(--volt);background:none;color:var(--volt);font-family:Outfit,sans-serif;font-style:normal;font-weight:600;font-size:10.9px;line-height:1;padding:0;cursor:pointer}
+.pinfo{display:inline-flex;align-items:center;justify-content:center;width:15.7px;height:15.7px;border-radius:50%;border:1.5px solid var(--volt);background:none;color:var(--volt);font-family:Outfit,sans-serif;font-style:normal;font-weight:600;font-size:7.6px;line-height:1;padding:0;cursor:pointer}#pWarnWrap{line-height:0}
 #pWarn{display:none;text-align:left;width:100%;box-sizing:border-box;cursor:pointer;font-size:11.05px;padding:6.8px 8.5px;margin-top:8.5px}
 #pWarn.show{display:block;animation:pInfoIn .25s ease}
 @keyframes pInfoIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
 .nt input,.nt select{width:128px;text-align:right;font:inherit;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:4px}
 .nt select{-webkit-appearance:none;appearance:none;background-image:none;width:128px;text-align:right;text-align-last:right;padding-right:8px}
 .modal{max-height:76vh;max-height:76dvh;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
-.ov .modal .stickyh{top:-16px;background:linear-gradient(rgba(255,254,250,.3),rgba(255,254,250,.3)),linear-gradient(rgba(255,254,250,.55),rgba(255,254,250,.55));box-shadow:0 -30px 0 rgba(255,254,250,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ov .modal .stickyh{background:#141416;box-shadow:0 -30px 0 #141416}}
-:root[data-theme=dark] .ov .modal .stickyh{background:#141416;box-shadow:0 -30px 0 #141416}
+.ov .modal .stickyh{top:-16px;background:linear-gradient(rgba(255,254,250,.9),rgba(255,254,250,.9));box-shadow:0 -30px 0 rgba(255,254,250,.9);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ov .modal .stickyh{background:rgba(20,20,22,.9);box-shadow:0 -30px 0 rgba(20,20,22,.9)}}
+:root[data-theme=dark] .ov .modal .stickyh{background:rgba(20,20,22,.9);box-shadow:0 -30px 0 rgba(20,20,22,.9)}
 .ov .modal .stickyh .hbox{background:transparent}
-.ov .modal{border-radius:16px;max-width:min(92vw,420px);max-height:80vh;max-height:80dvh;background:rgba(255,254,250,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ov .modal{background:rgba(20,20,22,.8)}}
-:root[data-theme=dark] .ov .modal{background:rgba(20,20,22,.8)}
+.ov .modal{border-radius:16px;max-width:min(92vw,420px);max-height:80vh;max-height:80dvh;background:rgba(255,254,250,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ov .modal{background:rgba(20,20,22,.9)}}
+:root[data-theme=dark] .ov .modal{background:rgba(20,20,22,.9)}
 .mini{padding:6px 14px;border-radius:999px;border:1px solid var(--acc);background:none;color:var(--accInk);font-weight:600;font-size:14px}
 .desc{font-size:15px;line-height:1.4;margin-bottom:12px;padding-left:9px}
 .phases{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
@@ -500,9 +500,12 @@ html[data-accent=glass] .close::before,html[data-accent=glass] .mini::before,htm
 .ppfl .pfback{font-size:13px!important}
 .ppdesc{font-size:14px;font-weight:400;color:var(--txt);line-height:1.3;margin-top:2px}
 .ppn{font-family:Outfit,sans-serif;font-weight:700}
+.ppfl img,.pfa img{filter:blur(7px);transform:scale(1.05)}
+.pslide2{position:relative;width:100%;height:35px;margin-top:12px;box-sizing:border-box;border-radius:999px;background:#e6e6ea;touch-action:none;user-select:none;-webkit-user-select:none}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pslide2{background:#2a2a2f}}:root[data-theme=dark] .pslide2{background:#2a2a2f}.pknob2{position:absolute;top:0;left:0;width:24%;height:100%;box-sizing:border-box;border:1.5px solid var(--volt);border-radius:999px;background:#FFFDF7;display:flex;align-items:center;justify-content:center;color:var(--volt);font:700 10.4px Outfit,sans-serif;cursor:grab;transition:transform .25s ease;touch-action:none}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pknob2{background:#141416}}:root[data-theme=dark] .pknob2{background:#141416}.pknob2.drag{transition:none;cursor:grabbing}.pclose2{display:block;margin:10px auto 0;background:none;border:0;padding:6px;font:inherit;font-size:13px;color:#8e8e96;cursor:pointer}
+
 </style>
 </head>
-<body>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="ca" color-interpolation-filters="sRGB" x="-5%" y="-5%" width="110%" height="110%"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="R"/><feOffset in="R" dx="3.5" dy="0" result="Ro"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="G"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="B"/><feOffset in="B" dx="-3.5" dy="0" result="Bo"/><feBlend in="Ro" in2="G" mode="screen" result="RG"/><feBlend in="RG" in2="Bo" mode="screen"/></filter></defs></svg>
 <header>
   <div class="wk">
     <button class="nav" id="prev" aria-label="Semaine précédente">‹</button>
@@ -701,7 +704,7 @@ const BB_LBL={jambes:'Jambes',dos:'Dos',pecs:'Pectoraux',epaules:'Épaules',bice
 const BB_SES=[{n:'OA Tirage',d:0,m:['dos','epaules','biceps']},{n:'Bas',d:1,m:['jambes','abdos']},{n:'OB Poussée',d:3,m:['pecs','triceps','epaules']}];
 // Cible hebdomadaire par groupe : équilibré = 8 partout ; focus = 20 sur le groupe choisi, 8 sur les autres
 function bbTarget(sub,m){ if(!sub||sub==='equilibre') return 8; return m===sub.slice(6)?20:8; }
-// Équilibré : 3 séances. Focus : une 4e séance « Renfort » porte les séries supplémentaires du groupe choisi (cible − 8)
+// Polyvalent : 3 séances. Focus : une 4e séance « Renfort » porte les séries supplémentaires du groupe choisi (cible − 8)
 function bbPlan(sub){
   const foc=sub&&sub!=='equilibre'?sub.slice(6):null;
   const out=BB_SES.map((ss,i)=>{
@@ -902,7 +905,7 @@ function progInfo(){
   else if(o==='course') sub=TX({'10k':'10 km','semi':'Semi-marathon','marathon':'Marathon'}[p.course||'10k']);
   else if(o==='rf') sub=TX({maintien:'Maintien',prise:'Prise de masse',seche:'Sèche'}[p.goal]||'');
   else if(o==='crossfit') sub=({haltero:'Haltéro',force:'Force',cardio:'Cardio',endurance:'Endurance'}[p.sub]||'');
-  else if(o==='bodybuilding') sub=({equilibre:'Équilibré',focus_jambes:'Focus Jambes',focus_dos:'Focus Dos',focus_pecs:'Focus Pectoraux',focus_epaules:'Focus Épaules',focus_biceps:'Focus Biceps',focus_triceps:'Focus Triceps',focus_abdos:'Focus Abdominaux'}[p.sub]||'');
+  else if(o==='bodybuilding') sub=({equilibre:'Polyvalent',focus_jambes:'Focus Jambes',focus_dos:'Focus Dos',focus_pecs:'Focus Pectoraux',focus_epaules:'Focus Épaules',focus_biceps:'Focus Biceps',focus_triceps:'Focus Triceps',focus_abdos:'Focus Abdominaux'}[p.sub]||'');
   else if(o==='spartan') sub=[p.spartan||'',TX({maintien:'Maintien',prise:'Prise de masse',seche:'Sèche'}[p.goal]||'')].filter(Boolean).join(' · ');
   return {prog:TX(prog), sub:String(sub)};
 }
@@ -1188,7 +1191,7 @@ function vtGo(v){
 }
 function render(){
   const bar=document.querySelector('nav.bottom'); if(bar){ bar.classList.toggle('wk-on', view==='week'); bar.classList.toggle('hlow', view==='home'); }
-  if(view==='home'){renderHome();return;}
+  if(view==='home'){renderHome(); return;}
   document.querySelector('header').style.display='';
   const w=W(), ws=wstart(offset), we=new Date(ws); we.setDate(ws.getDate()+6);
   const o={day:'numeric',month:'short'};
@@ -2690,7 +2693,7 @@ function wheelOpen(id){
   let p=-(el.value!==''?Math.min(cfg.max,Math.max(0,parseInt(el.value,10)||0)):cfg.def);
   let anim=0, drag=null, wt=0;
   const wrap=document.createElement('div'); wrap.id='wpk'; wrap.className='wpk';
-  wrap.innerHTML='<div class="wpc"><div class="wpt" style="position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 56px);text-align:center;font-size:22px;font-family:Outfit,sans-serif;font-weight:700;color:var(--volt);margin:0">'+(en?cfg.en:cfg.fr)+'</div><div class="ncs" id="ncS"></div></div><div class="wpb"><button type="button" class="wpx" id="wpC">'+(en?'Cancel':'Annuler')+'</button><button type="button" class="wpx pri" id="wpO">'+(en?'Confirm':'Valider')+'</button></div>';
+  wrap.innerHTML='<div class="wpc"><div class="wpt" style="position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 56px);text-align:center;font-size:22px;font-family:Outfit,sans-serif;font-weight:700;color:#fff;margin:0">'+(en?cfg.en:cfg.fr)+'</div><div class="ncs" id="ncS"></div></div><div class="wpb"><button type="button" class="wpx" id="wpC">'+(en?'Cancel':'Annuler')+'</button><button type="button" class="wpx pri" id="wpO">'+(en?'Confirm':'Valider')+'</button></div>';
   document.body.appendChild(wrap);
   const stage=wrap.querySelector('#ncS');
   const items=[];
@@ -2701,7 +2704,7 @@ function wheelOpen(id){
       const off=d-f, a=Math.abs(off);
       const sc=1-0.3*Math.min(1,a);
       const op=Math.max(0,Math.min(1,(2.6-a)/1.6));
-      const dx=16*a*a;
+      const dx=0;
       const bl=a<0.5?0:a<1.5?3*(a-0.5):3+4*Math.min(1,a-1.5);
       n.style.transform='translate3d('+dx.toFixed(2)+'px,'+(off*ITEM).toFixed(2)+'px,0) translate(-50%,-50%) scale('+sc.toFixed(3)+')';
       n.style.opacity=op.toFixed(3);
@@ -2820,7 +2823,7 @@ function progPick(){
     if(o==='judo'){ const L=sx==='f'?[48,52,57,63,70,78]:[60,66,73,81,90,100]; sub=L.map((c,i)=>[String(c), i===L.length-1?'+'+c:'-'+c]); }
     else if(o==='course') sub=[['10k','10K'],['semi','Semi'],['marathon','Marathon']];
     else if(o==='crossfit') sub=[['haltero','Haltéro'],['force','Force'],['cardio','Cardio'],['endurance','Endurance']];
-    else if(o==='bodybuilding') sub=[['equilibre','Équilibré'],['focus_jambes','Focus Jambes'],['focus_dos','Focus Dos'],['focus_pecs','Focus Pectoraux'],['focus_epaules','Focus Épaules'],['focus_biceps','Focus Biceps'],['focus_triceps','Focus Triceps'],['focus_abdos','Focus Abdominaux']];
+    else if(o==='bodybuilding') sub=[['equilibre','Polyvalent'],['focus_jambes','Focus Jambes'],['focus_dos','Focus Dos'],['focus_pecs','Focus Pectoraux'],['focus_epaules','Focus Épaules'],['focus_biceps','Focus Biceps'],['focus_triceps','Focus Triceps'],['focus_abdos','Focus Abdominaux']];
     else if(o==='rf') sub=[['maintien',TX('Maintien')],['prise',TX('Prise de masse')],['seche',TX('Sèche')]];
     else sub=[['sprint','5K',TX('Sprint'),1],['super','10K',TX('Super'),1],['beast','21K',TX('Beast'),1],['ultra','50K',TX('Ultra'),1]];
     const G=[{key:'sub', id:'pSub', opts:sub, cur:curOf('pSub')}];
@@ -2886,8 +2889,10 @@ function progPick(){
     const dashes=[]; for(let i=0;i<stages.length-1;i++){ const d=document.createElement('div'); d.className='pfdash'; f.querySelector('.pfwrap').appendChild(d); dashes.push(d); }
     const placeDashes=()=>{ if(!dashes.length) return; const pos=stages.map(S=>{ const c=S.el.offsetLeft+S.el.offsetWidth/2; const lab=S.cards.find(x=>x.classList.contains('on'))?.querySelector('.pfn,.pfd'); const hw=lab?lab.offsetWidth*S.fac/2:0; return {c,hw}; }); const yc=f.querySelector('.pfgrp').clientHeight/2; dashes.forEach((d,i)=>{ const r=pos[i].c+pos[i].hw, l=pos[i+1].c-pos[i+1].hw; const mid=(r+l)/2; d.style.left=(mid-6).toFixed(1)+'px'; d.style.top=(yc-0.4).toFixed(1)+'px'; }); };
     stages.forEach(S=>{ S.after=placeDashes; });
+    if(o==='rf'){ const info=f.querySelector('#pfInfo'); const RFD={maintien:'Objectif hebdomadaire basé sur les repères de l’OMS, orienté maintien.',prise:'Objectif hebdomadaire basé sur les repères de l’OMS, orienté prise de masse.',seche:'Objectif hebdomadaire basé sur les repères de l’OMS, orienté perte de poids.'}; stages[0].onChange=k2=>{ const opt=G[0].opts[k2%G[0].opts.length]; info.innerHTML='<span class="pfin-d">'+RFD[opt[0]]+'</span>'; }; }
+    if(o==='course'){ const info=f.querySelector('#pfInfo'); const CD={'10k':'Préparation 10K : 3 sorties par semaine, dont une sortie longue de 60 à 75 min.','semi':'Préparation semi : 3 à 4 sorties par semaine, sortie longue de 90 à 120 min.','marathon':'Préparation marathon : 4 sorties par semaine, sortie longue de 150 à 180 min, hausse de volume limitée à 10 % par semaine.'}; const GL={maintien:'Maintien de forme.',prise:'Prise de masse musculaire.',seche:'Perte de poids.'}; const md=(a,n)=>((a%n)+n)%n; let ci=0, gi=0; const showC=()=>{ const c=G[0].opts[md(ci,G[0].opts.length)][0], g=G[1].opts[md(gi,G[1].opts.length)][0]; info.innerHTML='<span class="pfin-d">'+CD[c]+'</span><span class="pfin-d" style="display:block;margin-top:4px">'+GL[g]+'</span>'; }; stages[0].onChange=k2=>{ ci=k2; showC(); }; stages[1].onChange=k2=>{ gi=k2; showC(); }; ci=Math.round(stages[0].q||0); gi=Math.round(stages[1].q||0); showC(); }
     if(o==='crossfit'){ const info=f.querySelector('#pfInfo'); const CFD={haltero:'Mouvements olympiques et puissance.',force:'Charges lourdes, peu de répétitions.',cardio:'Plus d’intensité, moins de force.',endurance:'Efforts longs, rythme tenu.'}; stages[0].onChange=k2=>{ const opt=G[0].opts[k2%G[0].opts.length]; info.innerHTML='<span class="pfin-n">'+opt[1]+'</span><span class="pfin-d">'+CFD[opt[0]]+'</span>'; }; }
-    if(o==='bodybuilding'){ const info=f.querySelector('#pfInfo'); const BBD={equilibre:'Tous les groupes au même niveau : 8 séries par semaine.',focus_jambes:'Jambes en priorité : 20 séries par semaine.',focus_dos:'Dos en priorité : 20 séries par semaine.',focus_pecs:'Pectoraux en priorité : 20 séries par semaine.',focus_epaules:'Épaules en priorité : 20 séries par semaine.',focus_biceps:'Biceps en priorité : 20 séries par semaine.',focus_triceps:'Triceps en priorité : 20 séries par semaine.',focus_abdos:'Abdominaux en priorité : 20 séries par semaine.'}; stages[0].onChange=k2=>{ const opt=G[0].opts[k2%G[0].opts.length]; info.innerHTML='<span class="pfin-n">'+opt[1]+'</span><span class="pfin-d">'+BBD[opt[0]]+'</span>'; }; }
+    if(o==='bodybuilding'){ const info=f.querySelector('#pfInfo'); const BBD={equilibre:'Développement uniforme de tous les groupes musculaires.',focus_jambes:'Jambes, retard ou développement prioritaire',focus_dos:'Dos, retard ou développement prioritaire',focus_pecs:'Pectoraux, retard ou développement prioritaire',focus_epaules:'Épaules, retard ou développement prioritaire',focus_biceps:'Biceps, retard ou développement prioritaire',focus_triceps:'Triceps, retard ou développement prioritaire',focus_abdos:'Abdominaux, retard ou développement prioritaire'}; stages[0].onChange=k2=>{ const opt=G[0].opts[k2%G[0].opts.length]; info.innerHTML=(opt[0]==='equilibre'?'<span class="pfin-n">'+opt[1]+'</span>':'')+'<span class="pfin-d">'+BBD[opt[0]]+'</span>'; }; }
     if(o==='spartan'){ const info=f.querySelector('#pfInfo'); const SPI={sprint:'5 km · 20 obstacles',super:'10 km · 24 obstacles',beast:'21 km · 30 obstacles',ultra:'50 km · 60 obstacles'}; stages[0].onChange=k2=>{ const opt=G[0].opts[k2%G[0].opts.length]; info.innerHTML='<span class="pfin-n">'+opt[2]+'</span><span class="pfin-d">'+SPI[opt[0]]+'</span>'; }; }
     stages.forEach(S=>{
       S.el.addEventListener('pointerdown',e=>{ cancelAnimationFrame(S.anim); S.drag={y:e.clientY,q0:S.q,moved:false,lq:S.q,lt:performance.now(),v:0,tgt:e.target.closest('.pfc')}; S.el.setPointerCapture(e.pointerId); });
@@ -2978,9 +2983,9 @@ function openPersonal(){
     <div class="row" id="pJDRow" style="display:none"><span>${TX('Séances judo / semaine')}</span><button type="button" id="pJDN" class="jdbadge" aria-label="Choisir les jours de judo" aria-expanded="false"></button></div>
     <div id="pJDays" style="display:none"></div>
     <div id="pWarn" class="warn2"></div>
-    <div style="display:flex;gap:8px;margin-top:12px"><button class="hb" id="pCancel" style="flex:1;position:relative;top:5px">${TX('Fermer')}</button><button class="hb" id="pSave" style="flex:1;position:relative;top:5px;background:var(--voltBg);color:var(--accTxt);border-color:transparent">${TX('Enregistrer')}</button></div>`;
+    <div class="pslide2" id="pSl"><div class="pknob2" id="pKn">${TX('Enregistrer')}</div></div><button type="button" class="pclose2" id="pCancel">${TX('Fermer')}</button>`;
   document.getElementById('nt').classList.add('show');
-  document.getElementById('pSave').onclick=savePersonal;
+  (()=>{const sl=document.getElementById('pSl'), kn=document.getElementById('pKn'); let sdr=null, maxX=0;kn.addEventListener('pointerdown',e=>{ maxX=sl.clientWidth-kn.offsetWidth; sdr={x:e.clientX,cur:0}; kn.classList.add('drag'); kn.setPointerCapture(e.pointerId); });kn.addEventListener('pointermove',e=>{ if(!sdr) return; sdr.cur=Math.max(0,Math.min(maxX,e.clientX-sdr.x)); kn.style.transform='translateX('+sdr.cur+'px)'; });const rst=()=>{ sdr=null; kn.classList.remove('drag'); kn.style.transform='translateX(0)'; };kn.addEventListener('pointercancel',rst);kn.addEventListener('pointerup',()=>{ if(!sdr) return; const ok=sdr.cur>=maxX*0.95; sdr=null; kn.classList.remove('drag'); if(ok){ kn.style.transform='translateX('+maxX+'px)'; savePersonal(); } else kn.style.transform='translateX(0)'; });})();
   ['pG','pW','pSex','pOr','pSub','pJM'].forEach(i=>{const el=document.getElementById(i); el.addEventListener('input',updWarn); el.addEventListener('change',updWarn);});
   jdSel=Array.isArray(p.judoDays)?p.judoDays.slice():[5];
   document.getElementById('pJDN').onclick=()=>{const el=document.getElementById('pJDays'); const open=el.style.display!=='flex'; el.style.display=open?'flex':'none'; document.getElementById('pJDN').setAttribute('aria-expanded',open);};
